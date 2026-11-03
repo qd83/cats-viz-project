@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    background-color: #f0f2f5;
+}
+
+/* navigatoin bar */
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    top: 0;
+    position: sticky; /* fixed on-top position */
+    z-index: 1000; /* on top of everthing */
+    gap: 10px;
+    padding: 5px 5px;
+
+    background-color: white;
+    border-bottom: 1px solid #dddfe2;
+}
+
+nav img {
+    height: 45px;
+    width: auto;
+}
+
+nav a:first-child { /* cat logo */
+    position: absolute;
+    left: 10px;
+    display: flex;
+}
+
+nav a {
+    font-family: 'Roboto', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2a2a2a;
+    text-decoration: none;
+    padding: 5px 5px; 
+    border-bottom: 3px solid transparent;
+    transition: background-color 0.3s ease,
+                border-bottom-color 0.3s ease,
+                font-weight 0.3s ease;
+}
+
+nav a:not(:first-child):not(.current-page):hover {
+    background-color: #f0f2f5;
+    border-radius: 4px;
+}
+
+/* nav a.current-page {
+    color: #0866FF;
+    font-weight: 700;
+    border-bottom-color: #0866FF;
+} */
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 70px; /* navigation bar hiding issue */
+}
+
+.faq-question {
+    display: block;
+    width: 100%;
+    padding: 15px 15px;
+    margin-top: 10px;
+
+    background-color: #f0f2f5;
+    border: 1px solid #dddfe2;
+    border-radius: 8px;
+
+    color: #2a2a2a;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+
+}
+
+.faq-answer {
+    display: none;
+    padding: 15px 15px;
+    margin: 0px;
+
+    color: #65676b;
+    font-size: 15px;
+}
+
+.faq-answer.active {
+    display: block;
+}
+
+main {
+    flex: 1; 
+    width: 90%;
+    max-width: 900px;
+    margin: 10px auto;
+}
+
+main section {
+    background-color: white;
+    border: 1px solid #dddfe2;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 10px;
+}
+
+footer {
+    background-color: white;
+    border-top: 1px solid #dddfe2;
+    padding: 10px;
+}
+
+footer p {
+    color: #646464;
+}
+
