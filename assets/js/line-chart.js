@@ -1,7 +1,121 @@
-const svg = d3.select("#line-chart")
-.append("svg")
-.attr("viewBox", `0 0 ${width} ${height}`);
+d3.csv("../data/annual_ic_road_user.csv", d => {
+    return {
+        year: +d["Calendar year"],
+        roadUser: d["Road user"],
+        hospitalisations: +d["Hospitalisations"]
+    };
+}).then(data => {
+    console.log(data);
+    console.log(data.length);
 
-const innerChart = svg
-.append("g")
-.attr("transform", `translate(${margin.left},${margin.top})`);
+    drawMultiLinesChart(data);
+});
+
+const drawMultiLinesChart = data => {
+    const svg = d3.select("#multiple-line-chart")
+        .append("svg")
+        .attr("viewBox", `0 0 ${width} ${height}`);
+
+    const innerChart = svg
+        .append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const groupedData = d3.groups(data, d => d.roadUser)
+        .map(([key, values]) => [key, values.sort((a, b) => a.year - b.year)]);
+    const categories = groupedData.map(d => d[0]);
+    const selectedCategories = new Set(categories);
+
+    const minYear = d3.min(data, d => d.year);
+    const maxYear = d3.max(data, d => d.year);
+
+    const xScale = d3.scaleLinear()
+        .domain([minYear, maxYear])
+        .range([0, innerWidth]);
+
+    const yScale = d3.scaleLinear()
+        .domain([0, d3.max(data, d => d.hospitalisations)])
+        .nice()
+        .range([innerHeight, 0]);
+
+    const colorScale = d3.scaleOrdinal()
+        .domain(categories)
+        .range(["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+            "#8c564b", "#e377c2", "#17becf", "#bcbd22", "#393b79",
+            "#e6550d", "#31a354"]);
+
+    const bottomAxis = d3.axisBottom(xScale)
+        .tickValues(d3.range(minYear, maxYear + 1))
+        .tickFormat(d3.format("d"));
+
+    innerChart.append("g")
+        .attr("class", "x-axis")
+        .attr("transform", `translate(0, ${innerHeight})`)
+        .call(bottomAxis);
+
+    innerChart.append("text")
+        .attr("class", "axis-label x-axis-label")
+        .attr("x", innerWidth / 2)
+        .attr("y", innerHeight + 45)
+        .attr("text-anchor", "middle")
+        .attr("fill", "#2a2a2a")
+        .attr("font-size", "14px")
+        .attr("font-weight", "600")
+        .text("Calendar Year");
+
+    const leftAxis = d3.axisLeft(yScale)
+        .tickFormat(d3.format(","));
+
+    innerChart.append("g")
+        .attr("class", "y-axis")
+        .call(leftAxis);
+
+    innerChart.append("text")
+        .attr("class", "axis-label y-axis-label")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -innerHeight / 2)
+        .attr("y", -45)
+        .attr("text-anchor", "middle")
+        .attr("fill", "#2a2a2a")
+        .attr("font-size", "14px")
+        .attr("font-weight", "600")
+        .text("Number of Hospitalisations");
+
+    innerChart.append("text")
+        .attr("class", "chart-title")
+        .attr("x", innerWidth / 2)
+        .attr("y", -20)
+        .attr("text-anchor", "middle")
+        .attr("fill", "#1a1a1a")
+        .attr("font-size", "16px")
+        .attr("font-weight", "700")
+        .text("Annual Hospitalisations by Road User Category (2011–2021)");
+
+    const lineGen = d3.line()
+        .x(d => xScale(d.year))
+        .y(d => yScale(d.hospitalisations));
+
+    const categoryGroups = innerChart.selectAll(".category-group")
+        .data(groupedData)
+        .join("g")
+        .attr("class", "category-group");
+
+
+    categoryGroups.append("path")
+        .attr("class", "line")
+        .attr("d", d => lineGen(d[1]))               // d[1] is the array of 11 yearly points
+        .attr("fill", "none")
+        .attr("stroke", d => colorScale(d[0]))        // d[0] is the category name (e.g., "Car driver")
+        .attr("stroke-width", 2.2);
+
+
+    categoryGroups.selectAll(".data-circle")
+        .data(d => d[1])                              // Sub-bind: loop through the 11 points of this category
+        .join("circle")
+        .attr("class", "data-circle")
+        .attr("cx", d => xScale(d.year))
+        .attr("cy", d => yScale(d.hospitalisations))
+        .attr("r", 3)
+        .attr("fill", d => colorScale(d.roadUser))
+        .attr("stroke", "#ffffff")
+        .attr("stroke-width", 1);
+}
