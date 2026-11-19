@@ -23,7 +23,6 @@ const drawMultiLinesChart = data => {
     const groupedData = d3.groups(data, d => d.roadUser)
         .map(([key, values]) => [key, values.sort((a, b) => a.year - b.year)]);
     const categories = groupedData.map(d => d[0]);
-    const selectedCategories = new Set(categories);
 
     const minYear = d3.min(data, d => d.year);
     const maxYear = d3.max(data, d => d.year);
@@ -90,6 +89,78 @@ const drawMultiLinesChart = data => {
         .attr("font-weight", "700")
         .text("Annual Hospitalisations by Road User Category (2011–2021)");
 
+    const gridGroup = innerChart.append("g").attr("class", "grid");
+    const renderGrid = scale => {
+        gridGroup
+            .call(
+                d3.axisLeft(scale)
+                    .tickSize(-innerWidth)
+                    .tickFormat(""))
+            .call(g => g
+                .select(".domain")
+                .remove())
+            .selectAll(".tick line") // class tick, tag <line>
+            .attr("stroke", "#e9ecef")
+            .attr("stroke-dasharray", "3,3");
+    };
+    renderGrid(yScale);
+
+    const tooltip = d3.select("body")
+        .selectAll(".chart-tooltip")
+        .data([null])
+        .join("div")
+        .attr("class", "chart-tooltip");
+
+    const updateTooltipPosition = event => {
+        tooltip
+            .style("left", `${event.pageX + 12}px`)  // 12px to the right of cursor
+            .style("top", `${event.pageY - 24}px`);  // 24px above cursor
+    };
+
+    const setHighlight = (targetGroupNode, isHovered) => {
+        innerChart.selectAll(".category-group")
+            .style("opacity", isHovered ? 0.15 : 1);
+        innerChart.selectAll(".line")
+            .attr("stroke-width", 2.2);
+        if (isHovered && targetGroupNode) {
+            d3.select(targetGroupNode)
+                .style("opacity", 1);
+            d3.select(targetGroupNode)
+                .select(".line")
+                .attr("stroke-width", 3.8);
+        }
+    };
+
+    const handleLineEnter = (event, d) => {
+        tooltip
+            .style("opacity", 1)
+            .html(`<strong>${d[0]}</strong>`);
+
+        updateTooltipPosition(event);
+
+        setHighlight(event.currentTarget.parentNode, true);
+    };
+
+    const handleCircleEnter = (event, d) => {
+        tooltip.style("opacity", 1)
+            .html(`<strong>${d.roadUser}</strong><br>Year: ${d.year}<br>Hospitalisations: ${d.hospitalisations.toLocaleString()}`);
+        updateTooltipPosition(event);
+
+        d3.select(event.currentTarget)
+            .attr("r", 5.5);
+
+        setHighlight(event.currentTarget.parentNode, true);
+    };
+
+    const handleMouseLeave = event => {
+        tooltip.style("opacity", 0);
+        if (event.currentTarget.classList.contains("data-circle")) {
+            d3.select(event.currentTarget)
+                .attr("r", 3);
+        }
+        setHighlight(null, false);
+    };
+
     const lineGen = d3.line()
         .x(d => xScale(d.year))
         .y(d => yScale(d.hospitalisations));
@@ -105,7 +176,10 @@ const drawMultiLinesChart = data => {
         .attr("d", d => lineGen(d[1]))               // d[1] is the array of 11 yearly points
         .attr("fill", "none")
         .attr("stroke", d => colorScale(d[0]))        // d[0] is the category name (e.g., "Car driver")
-        .attr("stroke-width", 2.2);
+        .attr("stroke-width", 2.2)
+        .on("mouseenter", handleLineEnter)
+        .on("mousemove", updateTooltipPosition)
+        .on("mouseleave", handleMouseLeave);
 
 
     categoryGroups.selectAll(".data-circle")
@@ -117,5 +191,8 @@ const drawMultiLinesChart = data => {
         .attr("r", 3)
         .attr("fill", d => colorScale(d.roadUser))
         .attr("stroke", "#ffffff")
-        .attr("stroke-width", 1);
+        .attr("stroke-width", 1)
+        .on("mouseenter", handleCircleEnter)
+        .on("mousemove", updateTooltipPosition)
+        .on("mouseleave", handleMouseLeave);
 }
