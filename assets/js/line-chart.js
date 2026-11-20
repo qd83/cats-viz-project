@@ -23,6 +23,12 @@ const drawMultiLinesChart = data => {
     const groupedData = d3.groups(data, d => d.roadUser)
         .map(([key, values]) => [key, values.sort((a, b) => a.year - b.year)]);
     const categories = groupedData.map(d => d[0]);
+    // d[0] is the category name (e.g., "Car driver")
+    // d[1] is the array of 11 yearly points
+
+
+    // control category filtering with Set
+    const selectedCategories = new Set(categories);
 
     const minYear = d3.min(data, d => d.year);
     const maxYear = d3.max(data, d => d.year);
@@ -72,7 +78,7 @@ const drawMultiLinesChart = data => {
         .attr("class", "axis-label y-axis-label")
         .attr("transform", "rotate(-90)")
         .attr("x", -innerHeight / 2)
-        .attr("y", -45)
+        .attr("y", -52)
         .attr("text-anchor", "middle")
         .attr("fill", "#2a2a2a")
         .attr("font-size", "14px")
@@ -105,6 +111,7 @@ const drawMultiLinesChart = data => {
     };
     renderGrid(yScale);
 
+    // adding tooltip for lines and data points
     const tooltip = d3.select("body")
         .selectAll(".chart-tooltip")
         .data([null])
@@ -161,38 +168,140 @@ const drawMultiLinesChart = data => {
         setHighlight(null, false);
     };
 
+    // drawing lines
     const lineGen = d3.line()
         .x(d => xScale(d.year))
         .y(d => yScale(d.hospitalisations));
 
-    const categoryGroups = innerChart.selectAll(".category-group")
-        .data(groupedData)
-        .join("g")
-        .attr("class", "category-group");
+
+    function renderLinesAndCircles() {
+        const visibleData = groupedData.filter(d => selectedCategories.has(d[0]));
+
+        innerChart.selectAll(".category-group")
+        .data(visibleData, d => d[0])
+        .join(
+            enter => {
+                const g = enter.append("g").attr("class", "category-group");
+
+                g.append("path")
+                    .attr("class", "line")
+                    .attr("d", d => lineGen(d[1]))               // d[1] is the array of 11 yearly points
+                    .attr("fill", "none")
+                    .attr("stroke", d => colorScale(d[0]))        // d[0] is the category name (e.g., "Car driver")
+                    .attr("stroke-width", 2.2)
+                    // tooltip goes here
+                    .on("mouseenter", handleLineEnter)
+                    .on("mousemove", updateTooltipPosition)
+                    .on("mouseleave", handleMouseLeave);
 
 
-    categoryGroups.append("path")
-        .attr("class", "line")
-        .attr("d", d => lineGen(d[1]))               // d[1] is the array of 11 yearly points
-        .attr("fill", "none")
-        .attr("stroke", d => colorScale(d[0]))        // d[0] is the category name (e.g., "Car driver")
-        .attr("stroke-width", 2.2)
-        .on("mouseenter", handleLineEnter)
-        .on("mousemove", updateTooltipPosition)
-        .on("mouseleave", handleMouseLeave);
+                g.selectAll(".data-circle")
+                    .data(d => d[1])                              // sub-bind loop through the 11 points of this category
+                    .join("circle")
+                    .attr("class", "data-circle")
+                    .attr("cx", d => xScale(d.year))
+                    .attr("cy", d => yScale(d.hospitalisations))
+                    .attr("r", 3)
+                    .attr("fill", d => colorScale(d.roadUser))
+                    .attr("stroke", "#ffffff")
+                    .attr("stroke-width", 1)
+                    // tooltip goes there
+                    .on("mouseenter", handleCircleEnter)
+                    .on("mousemove", updateTooltipPosition)
+                    .on("mouseleave", handleMouseLeave);
+
+                return g;
+            },
+
+            update => {
+                // keep line & circles in sync
+                update.select(".line").attr("d", d => lineGen(d[1]));
+                update.selectAll(".data-circle")
+                    .attr("cx", d => xScale(d.year))
+                    .attr("cy", d => yScale(d.hospitalisations));
+                return update;
+            },
+            exit => exit.remove()
+        );
+    }
+    renderLinesAndCircles();
+
+    // dropdown with Checkboxes for Road User Selection
+    const checkboxList = d3.select("#road-user-checkboxes").html("");
+    const updateDropdownText = () => {
+        const count = selectedCategories.size;
+        d3.select("#dropdown-selected-text").text(
+            count === categories.length ? `All Road Users (${count})` :
+                count === 0 ? "No Road Users (0)" : `Road Users (${count}/${categories.length})`
+        );
+    };
+
+    categories.forEach(category => {
+        const item = checkboxList.append("label").attr("class", "checkbox-item");
+        item.append("input").attr("type", "checkbox").attr("value", category).property("checked", true)
+            .on("change", function () {
+                this.checked ? selectedCategories.add(category) : selectedCategories.delete(category);
+                updateDropdownText();
+                renderLinesAndCircles();
+            });
+        item.append("span").attr("class", "color-swatch").style("background-color", colorScale(category));
+        item.append("span").attr("class", "category-name").text(category);
+    });
+
+    const toggleAll = select => {
+        categories.forEach(c => select ? selectedCategories.add(c) : selectedCategories.delete(c));
+        checkboxList.selectAll("input[type='checkbox']").property("checked", select);
+        updateDropdownText();
+        renderLinesAndCircles();
+    };
+    d3.select("#select-all-button").on("click", () => toggleAll(true));
+    d3.select("#deselect-all-button").on("click", () => toggleAll(false));
+
+    // dropdown toggle & outside-click handling
+    const dropdown = d3.select("#road-user-dropdown");
+    const toggleButton = d3.select("#dropdown-toggle-button");
+    toggleButton.on("click", event => {
+        event.stopPropagation();
+        const isOpen = dropdown.classed("open");
+        dropdown.classed("open", !isOpen);
+        toggleButton.attr("aria-expanded", !isOpen);
+    });
+    d3.select("#dropdown-menu").on("click", event => event.stopPropagation());
+    document.addEventListener("click", () => {
+        dropdown.classed("open", false);
+        toggleButton.attr("aria-expanded", "false");
+    });
+
+    // const categoryGroups = innerChart.selectAll(".category-group")
+    //     .data(groupedData)
+    //     .join("g")
+    //     .attr("class", "category-group");
 
 
-    categoryGroups.selectAll(".data-circle")
-        .data(d => d[1])                              // Sub-bind: loop through the 11 points of this category
-        .join("circle")
-        .attr("class", "data-circle")
-        .attr("cx", d => xScale(d.year))
-        .attr("cy", d => yScale(d.hospitalisations))
-        .attr("r", 3)
-        .attr("fill", d => colorScale(d.roadUser))
-        .attr("stroke", "#ffffff")
-        .attr("stroke-width", 1)
-        .on("mouseenter", handleCircleEnter)
-        .on("mousemove", updateTooltipPosition)
-        .on("mouseleave", handleMouseLeave);
+    // categoryGroups.append("path")
+    //     .attr("class", "line")
+    //     .attr("d", d => lineGen(d[1]))               // d[1] is the array of 11 yearly points
+    //     .attr("fill", "none")
+    //     .attr("stroke", d => colorScale(d[0]))        // d[0] is the category name (e.g., "Car driver")
+    //     .attr("stroke-width", 2.2)
+    //     // tooltip goes here
+    //     .on("mouseenter", handleLineEnter)
+    //     .on("mousemove", updateTooltipPosition)
+    //     .on("mouseleave", handleMouseLeave);
+
+
+    // categoryGroups.selectAll(".data-circle")
+    //     .data(d => d[1])                              // Sub-bind: loop through the 11 points of this category
+    //     .join("circle")
+    //     .attr("class", "data-circle")
+    //     .attr("cx", d => xScale(d.year))
+    //     .attr("cy", d => yScale(d.hospitalisations))
+    //     .attr("r", 3)
+    //     .attr("fill", d => colorScale(d.roadUser))
+    //     .attr("stroke", "#ffffff")
+    //     .attr("stroke-width", 1)
+    //     // tooltip goes there
+    //     .on("mouseenter", handleCircleEnter)
+    //     .on("mousemove", updateTooltipPosition)
+    //     .on("mouseleave", handleMouseLeave);
 }
