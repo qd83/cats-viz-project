@@ -16,9 +16,22 @@ const drawMultiLinesChart = data => {
         .append("svg")
         .attr("viewBox", `0 0 ${width} ${height}`);
 
+        // clipped box - need for zooming
+        svg.append("defs")
+        .append("clipPath")
+        .attr("id", "chart-clip")
+        .append("rect")
+        .attr("width", innerWidth)
+        .attr("height", innerHeight);
+
     const innerChart = svg
         .append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    // chartBody go to the clipped box
+    const chartBody = innerChart.append("g")
+        .attr("class", "chart-body")
+        .attr("clip-path", "url(#chart-clip)");
 
     const groupedData = d3.groups(data, d => d.roadUser)
         .map(([key, values]) => [key, values.sort((a, b) => a.year - b.year)]);
@@ -42,11 +55,30 @@ const drawMultiLinesChart = data => {
         .nice()
         .range([innerHeight, 0]);
 
+    let currentYScale = yScale;
+
     const colorScale = d3.scaleOrdinal()
         .domain(categories)
         .range(["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
             "#8c564b", "#e377c2", "#17becf", "#bcbd22", "#393b79",
             "#e6550d", "#31a354"]);
+
+    // const gridGroup = innerChart.append("g").attr("class", "grid");
+    const gridGroup = chartBody.append("g").attr("class", "grid");
+    const renderGrid = scale => {
+        gridGroup
+            .call(
+                d3.axisLeft(scale)
+                    .tickSize(-innerWidth)
+                    .tickFormat(""))
+            .call(g => g
+                .select(".domain")
+                .remove())
+            .selectAll(".tick line") // class tick, tag <line>
+            .attr("stroke", "#e9ecef")
+            .attr("stroke-dasharray", "3,3");
+    };
+    renderGrid(yScale);
 
     const bottomAxis = d3.axisBottom(xScale)
         .tickValues(d3.range(minYear, maxYear + 1))
@@ -70,7 +102,12 @@ const drawMultiLinesChart = data => {
     const leftAxis = d3.axisLeft(yScale)
         .tickFormat(d3.format(","));
 
-    innerChart.append("g")
+    // innerChart.append("g")
+    //     .attr("class", "y-axis")
+    //     .call(leftAxis);
+
+    // allow zoom to call yAxis element
+    const yAxisGroup = innerChart.append("g")
         .attr("class", "y-axis")
         .call(leftAxis);
 
@@ -95,21 +132,7 @@ const drawMultiLinesChart = data => {
         .attr("font-weight", "700")
         .text("Annual Hospitalisations by Road User Category (2011–2021)");
 
-    const gridGroup = innerChart.append("g").attr("class", "grid");
-    const renderGrid = scale => {
-        gridGroup
-            .call(
-                d3.axisLeft(scale)
-                    .tickSize(-innerWidth)
-                    .tickFormat(""))
-            .call(g => g
-                .select(".domain")
-                .remove())
-            .selectAll(".tick line") // class tick, tag <line>
-            .attr("stroke", "#e9ecef")
-            .attr("stroke-dasharray", "3,3");
-    };
-    renderGrid(yScale);
+
 
     // adding tooltip for lines and data points
     const tooltip = d3.select("body")
@@ -150,7 +173,9 @@ const drawMultiLinesChart = data => {
 
     const handleCircleEnter = (event, d) => {
         tooltip.style("opacity", 1)
-            .html(`<strong>${d.roadUser}</strong><br>Year: ${d.year}<br>Hospitalisations: ${d.hospitalisations.toLocaleString()}`);
+            .html(`<strong>${d.roadUser}</strong>
+                <br>Year: ${d.year}
+                <br>Hospitalisations: ${d.hospitalisations.toLocaleString()}`);
         updateTooltipPosition(event);
 
         d3.select(event.currentTarget)
@@ -169,15 +194,18 @@ const drawMultiLinesChart = data => {
     };
 
     // drawing lines
-    const lineGen = d3.line()
+    const lineGenerator = d3.line()
         .x(d => xScale(d.year))
-        .y(d => yScale(d.hospitalisations));
+        // .y(d => yScale(d.hospitalisations));
+        .y(d => currentYScale(d.hospitalisations));
+
 
 
     function renderLinesAndCircles() {
         const visibleData = groupedData.filter(d => selectedCategories.has(d[0]));
 
-        innerChart.selectAll(".category-group")
+        // innerChart.selectAll(".category-group")
+        chartBody.selectAll(".category-group")
         .data(visibleData, d => d[0])
         .join(
             enter => {
@@ -185,14 +213,30 @@ const drawMultiLinesChart = data => {
 
                 g.append("path")
                     .attr("class", "line")
-                    .attr("d", d => lineGen(d[1]))               // d[1] is the array of 11 yearly points
+                    .attr("d", d => lineGenerator(d[1]))               // d[1] is the array of 11 yearly points
                     .attr("fill", "none")
                     .attr("stroke", d => colorScale(d[0]))        // d[0] is the category name (e.g., "Car driver")
                     .attr("stroke-width", 2.2)
                     // tooltip goes here
                     .on("mouseenter", handleLineEnter)
                     .on("mousemove", updateTooltipPosition)
-                    .on("mouseleave", handleMouseLeave);
+                    .on("mouseleave", handleMouseLeave)
+                    // animating lines
+                    .each(function() {
+                        const length = this.getTotalLength(); 
+                        d3.select(this)
+                        .attr("stroke-dasharray", `${length} ${length}`)
+                        .attr("stroke-dashoffset", length) // hidden at start
+                        .transition()
+                        .duration(600) 
+                        .ease(d3.easeCubicOut) 
+                        .attr("stroke-dashoffset", 0) // fully drawn
+                        .on("end", function() {
+                            d3.select(this) // clean up for other interactions use
+                            .attr("stroke-dasharray", null)
+                            .attr("stroke-dashoffset", null);
+                        });
+                    });
 
 
                 g.selectAll(".data-circle")
@@ -200,28 +244,57 @@ const drawMultiLinesChart = data => {
                     .join("circle")
                     .attr("class", "data-circle")
                     .attr("cx", d => xScale(d.year))
-                    .attr("cy", d => yScale(d.hospitalisations))
-                    .attr("r", 3)
+                    .attr("cy", d => currentYScale(d.hospitalisations))
+                    // .attr("cy", d => yScale(d.hospitalisations))
+                    // .attr("r", 3)
                     .attr("fill", d => colorScale(d.roadUser))
                     .attr("stroke", "#ffffff")
                     .attr("stroke-width", 1)
                     // tooltip goes there
                     .on("mouseenter", handleCircleEnter)
                     .on("mousemove", updateTooltipPosition)
-                    .on("mouseleave", handleMouseLeave);
-
+                    .on("mouseleave", handleMouseLeave)
+                    // animating points
+                    .attr("r", 0) // hidden at start
+                    .transition()
+                    .delay((d, i) => i * 40 + 160) // stagger: 2011, 2012, 2013...
+                    .duration(300)
+                    .ease(d3.easeBackOut.overshoot(1.7)) 
+                    .attr("r", 3); // Final size
                 return g;
             },
 
             update => {
                 // keep line & circles in sync
-                update.select(".line").attr("d", d => lineGen(d[1]));
+                update.select(".line").attr("d", d => lineGenerator(d[1]));
                 update.selectAll(".data-circle")
                     .attr("cx", d => xScale(d.year))
-                    .attr("cy", d => yScale(d.hospitalisations));
+                    .attr("cy", d => currentYScale(d.hospitalisations));
                 return update;
             },
-            exit => exit.remove()
+
+            exit => {
+                exit.selectAll(".data-circle")
+                    .transition()
+                    .delay((d, i) => (10 - i) * 20 + 80) // removing data points backwards
+                    .duration(150)
+                    .attr("r", 0);
+
+                exit.select(".line")
+                    .each(function() {
+                        const length = this.getTotalLength();
+                        if (length > 0) {
+                            d3.select(this)
+                            .attr("stroke-dasharray", `${length} ${length}`)
+                            .transition()
+                            .duration(380)
+                            .ease(d3.easeCubicIn) // Starts gentle, speeds up as it vanishes
+                            .attr("stroke-dashoffset", length); // Pulls line backward until invisible!
+                        }
+                    });
+
+                return exit.transition().delay(400).remove();
+            } 
         );
     }
     renderLinesAndCircles();
@@ -271,6 +344,61 @@ const drawMultiLinesChart = data => {
         dropdown.classed("open", false);
         toggleButton.attr("aria-expanded", "false");
     });
+
+    const zoom = d3.zoom()
+        .scaleExtent([1, 25]) 
+        .translateExtent([[0, 0], [innerWidth, innerHeight]]) // prevent panning into outer space
+        .extent([[0, 0], [innerWidth, innerHeight]])
+        .filter(event => {
+            if (event.type === "wheel" || event.type === "mousedown") {
+                if (event.button && event.button !== 0) return false;
+                const [mx, my] = d3.pointer(event, innerChart.node());
+                return mx >= 0 && mx <= innerWidth && my >= 0 && my <= innerHeight;
+            }
+            return true;
+        }).on("zoom", event => {
+            // when zoom, do the following
+            // recalculate the active scale
+            currentYScale = event.transform.rescaleY(yScale);
+
+            // redraw the Y-axis numbers
+            yAxisGroup.call(leftAxis.scale(currentYScale));
+
+            // redraw horizontal dashed grid lines
+            renderGrid(currentYScale);
+
+            // update lines 
+            chartBody.selectAll(".line").attr("d", d => lineGenerator(d[1]));
+
+            // update dots
+            chartBody.selectAll(".data-circle").attr("cy", d => currentYScale(d.hospitalisations));
+    });
+    svg.call(zoom).on("dblclick.zoom", null);
+
+    const maxDomainY = d3.max(data, d => d.hospitalisations);
+
+    const zoomToY = (targetMax, duration = 650) => {
+        const k = maxDomainY / targetMax;           // Scale factor (e.g., 14000 / 2000 = 7x)
+        const ty = innerHeight * (1 - k);          // Y-offset to keep bottom anchored at 0
+    
+        svg.transition()
+            .duration(duration)
+            .ease(d3.easeCubicOut)
+            .call(zoom.transform, d3.zoomIdentity.translate(0, ty).scale(k));
+    };
+
+    d3.select("#button-zoom-in").on("click", () => {
+        svg.transition().duration(300).call(zoom.scaleBy, 1.3);
+    });
+    d3.select("#button-zoom-out").on("click", () => {
+        svg.transition().duration(300).call(zoom.scaleBy, 0.7);
+    });
+
+    d3.select("#button-zoom-reset").on("click", () => {
+        svg.transition().duration(650).call(zoom.transform, d3.zoomIdentity);
+    });
+
+    d3.select("#button-zoom-1k").on("click", () => zoomToY(1000));
 
     // const categoryGroups = innerChart.selectAll(".category-group")
     //     .data(groupedData)

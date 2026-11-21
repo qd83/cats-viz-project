@@ -155,6 +155,47 @@
     text-overflow: ellipsis;
 }
 
+.zoom-button {
+    background-color: #f1f3f5;
+    color: #333333;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.zoom-button:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+.zoom-button.icon-button {
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.zoom-button.reset-button {
+    background-color: #ffffff;
+    border-color: #ced4da;
+}
+
+.zoom-button.reset-button:hover {
+    background-color: #f8f9fa;
+    border-color: #6c757d;
+}
+
+.zoom-hint {
+    font-size: 11px;
+    color: #6c757d;
+    font-style: italic;
+    margin-left: 6px;
+}
+
 .chart-tooltip {
     position: absolute;
     opacity: 0;
