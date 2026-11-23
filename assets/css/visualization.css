@@ -222,3 +222,66 @@
 .data-circle {
     transition: r 0.2s ease, opacity 0.2s ease;
 }
+/* Age, gender & severity panel (Q4) */
+.ag-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    align-items: center;
+}
+
+.ag-side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+}
+
+.ag-donut-box {
+    width: 100%;
+    max-width: 260px;
+}
+
+.ag-kpi-card {
+    width: 100%;
+    max-width: 240px;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 14px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ag-kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.ag-kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f77b4;
+    line-height: 1.2;
+}
+
+.ag-kpi-sub {
+    font-size: 11.5px;
+    color: #6c757d;
+}
+
+.ag-bar {
+    transition: opacity 0.15s ease;
+    cursor: pointer;
+}
+
+@media (max-width: 720px) {
+    .ag-layout {
+        grid-template-columns: 1fr;
+    }
+}
