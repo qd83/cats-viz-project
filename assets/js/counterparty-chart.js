@@ -1,28 +1,21 @@
 ﻿(() => {
     const tmWidth = 860;
     const tmHeight = 480;
-    const headerHeight = 82; // Space for title, subtitle, and 2-group legend
+    const headerHeight = 82;
     const chartHeight = tmHeight - headerHeight - 10;
 
     const DEFAULT_ROAD_USER = "Pedal cyclist";
 
-    // Group counterparties into 2 parent categories (inspired by ABC News 2-group treemap)
-    function getCrashGroup(counterparty) {
+    function isNonCollision(counterparty) {
         const lower = (counterparty || "").toLowerCase();
-        if (
+        return (
             lower.includes("non-collision") ||
-            lower.includes("single") ||
-            lower.includes("fixed object") ||
+            lower.includes("single-vehicle") ||
             lower.includes("fall")
-        ) {
-            return "Single-vehicle & Fixed object";
-        }
-        return "Multi-vehicle & Other";
+        );
     }
 
-    const groupColor = d3.scaleOrdinal()
-        .domain(["Single-vehicle & Fixed object", "Multi-vehicle & Other"])
-        .range(["#8ecae6", "#f4a261"]); // Soft purple & warm gold for high contrast with dark text
+    const categoryColor = d => (d ? "#8ecae6" : "#f4a261");
 
     d3.csv("data/crash_details.csv", d => ({
         year: +d.Year,
@@ -44,7 +37,6 @@
             roadUser: defaultRU
         };
 
-        // Shared tooltip
         const tooltip = d3.select("body")
             .selectAll(".chart-tooltip")
             .data([null])
@@ -57,7 +49,6 @@
                 .style("top", `${event.pageY - 24}px`);
         };
 
-        // Setup SVG
         const container = d3.select("#counterparty-chart").html("");
         const svg = container.append("svg")
             .attr("viewBox", `0 0 ${tmWidth} ${tmHeight}`);
@@ -75,25 +66,28 @@
             .attr("fill", "#555555")
             .attr("font-size", "12.5px");
 
-        // 2-Group Legend (centred above treemap)
-        const legendItems = groupColor.domain();
-        const legendG = svg.append("g")
-            .attr("transform", `translate(${tmWidth / 2 - 210}, 56)`);
+        // Legend highlighting Non-collision dominance vs. Collision & Other
+        const legendItems = [
+            { label: "Non-collision / Single-vehicle fall", color: "#8ecae6" },
+            { label: "Collision & Other counterparties", color: "#f4a261" }
+        ];
 
-        legendItems.forEach((group, i) => {
+        const legendG = svg.append("g")
+            .attr("transform", `translate(${tmWidth / 2 - 245}, 56)`);
+
+        legendItems.forEach((itemData, i) => {
             const item = legendG.append("g")
-                .attr("transform", `translate(${i * 230}, 0)`);
+                .attr("transform", `translate(${i * 255}, 0)`);
             item.append("rect")
                 .attr("width", 14)
                 .attr("height", 14)
-                .attr("fill", groupColor(group))
-                .attr("stroke", "none").attr("rx", 2)
-                .attr("stroke-width", 0.8);
+                .attr("rx", 2)
+                .attr("fill", itemData.color);
             item.append("text")
                 .attr("class", "tm-legend-text")
                 .attr("x", 20)
                 .attr("y", 11.5)
-                .text(group);
+                .text(itemData.label);
         });
 
         const treemapG = svg.append("g")
@@ -107,7 +101,6 @@
             .style("display", "none")
             .text("No hospitalisations match the selected filters.");
 
-        // Populate Year dropdown
         const yearSelect = d3.select("#cp-year-select").html("");
         yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
@@ -116,7 +109,6 @@
             updateTreemap();
         });
 
-        // Populate Road User dropdown (default: Pedal cyclist)
         const ruSelect = d3.select("#cp-road-user-select").html("");
         ruSelect.append("option").attr("value", "All").text("All Road Users");
         roadUsers.forEach(ru => ruSelect.append("option").attr("value", ru).text(ru));
@@ -126,7 +118,6 @@
             updateTreemap();
         });
 
-        // Reset button restores default story view (All Years + Pedal cyclist)
         d3.select("#cp-reset-button").on("click", () => {
             state.year = "All";
             state.roadUser = defaultRU;
@@ -135,12 +126,11 @@
             updateTreemap();
         });
 
-        // Helper to wrap text cleanly inside treemap rectangles
-        function appendWrappedLabel(cellG, label, pctText, rectWidth, rectHeight) {
-            if (rectWidth < 46 || rectHeight < 26) return;
+        function appendWrappedLabel(cellG, label, pctText, rectWidth, rectHeight, clipId) {
+            if (rectWidth < 54 || rectHeight < 30) return;
 
             const words = label.split(/\s+/);
-            const maxChars = Math.max(6, Math.floor((rectWidth - 12) / 6.8));
+            const maxChars = Math.max(5, Math.floor((rectWidth - 14) / 7.2));
             const lines = [];
             let currentLine = "";
 
@@ -158,24 +148,26 @@
             const maxLines = Math.max(1, Math.floor((rectHeight - 14) / 15));
             const visibleLines = lines.slice(0, maxLines);
 
-            const textEl = cellG.append("text")
+            const labelGroup = cellG.append("g")
+                .attr("clip-path", `url(#${clipId})`);
+
+            const textEl = labelGroup.append("text")
                 .attr("class", "tm-label")
-                .attr("x", 7)
-                .attr("y", 17);
+                .attr("x", 8)
+                .attr("y", 18);
 
             visibleLines.forEach((line, idx) => {
                 textEl.append("tspan")
-                    .attr("x", 7)
+                    .attr("x", 8)
                     .attr("dy", idx === 0 ? 0 : 14)
                     .text(line);
             });
 
-            // Show % share below label if there is enough vertical room
             if (rectHeight > visibleLines.length * 14 + 26) {
-                cellG.append("text")
+                labelGroup.append("text")
                     .attr("class", "tm-pct")
-                    .attr("x", 7)
-                    .attr("y", 17 + visibleLines.length * 14 + 4)
+                    .attr("x", 8)
+                    .attr("y", 18 + visibleLines.length * 14 + 4)
                     .text(pctText);
             }
         }
@@ -192,7 +184,7 @@
 
             titleText.text(`Crash Mechanics by Counterparty: ${ruLabel} (${yearLabel})`);
             subtitleText.text(
-                `Proportion of hospitalisations (${grandTotal.toLocaleString()} cases), grouped by single-vehicle vs. multi-vehicle impact.`
+                `Share of hospitalisations (${grandTotal.toLocaleString()} cases) across all counterparty categories.`
             );
 
             if (grandTotal === 0) {
@@ -202,25 +194,21 @@
             }
             emptyText.style("display", "none");
 
-            // Roll up by parent group -> counterparty
-            const groupedMap = d3.rollup(
+            // Single unified hierarchy so the largest category dominates top-left
+            const rollupMap = d3.rollup(
                 filtered,
                 v => d3.sum(v, d => d.injuries),
-                d => getCrashGroup(d.counterparty),
                 d => d.counterparty
             );
 
             const hierarchyData = {
                 name: "root",
-                children: Array.from(groupedMap, ([groupName, cpMap]) => ({
-                    name: groupName,
-                    children: Array.from(cpMap, ([cpName, total]) => ({
-                        name: cpName,
-                        group: groupName,
-                        value: total,
-                        share: (total / grandTotal) * 100
-                    })).filter(d => d.value > 0)
-                }))
+                children: Array.from(rollupMap, ([cpName, total]) => ({
+                    name: cpName,
+                    dominant: isNonCollision(cpName),
+                    value: total,
+                    share: (total / grandTotal) * 100
+                })).filter(d => d.value > 0)
             };
 
             const root = d3.hierarchy(hierarchyData)
@@ -228,9 +216,10 @@
                 .sort((a, b) => b.value - a.value);
 
             d3.treemap()
+                .tile(d3.treemapSquarify)
                 .size([tmWidth - 20, chartHeight])
                 .paddingOuter(2)
-                .paddingInner(2)
+                .paddingInner(2.5)
                 .round(true)(root);
 
             treemapG.selectAll("*").remove();
@@ -241,35 +230,44 @@
                 .attr("class", "tm-cell")
                 .attr("transform", d => `translate(${d.x0},${d.y0})`);
 
-            cells.append("rect")
-                .attr("width", d => Math.max(0, d.x1 - d.x0))
-                .attr("height", d => Math.max(0, d.y1 - d.y0))
-                .attr("fill", d => groupColor(d.data.group))
-                .attr("stroke", "#ffffff").attr("rx", 3)
-                .attr("stroke-width", 2)
-                .on("mouseenter", (event, d) => {
-                    treemapG.selectAll(".tm-cell rect").style("opacity", 0.45);
-                    d3.select(event.currentTarget).style("opacity", 1);
-                    tooltip
-                        .style("opacity", 1)
-                        .html(
-                            `<strong>${d.data.name}</strong><br>` +
-                            `Group: ${d.data.group}<br>` +
-                            `Hospitalisations: ${d.data.value.toLocaleString()}<br>` +
-                            `Share: ${d.data.share.toFixed(1)}%`
-                        );
-                    moveTooltip(event);
-                })
-                .on("mousemove", moveTooltip)
-                .on("mouseleave", () => {
-                    treemapG.selectAll(".tm-cell rect").style("opacity", 1);
-                    tooltip.style("opacity", 0);
-                });
+            cells.each(function (d, i) {
+                const w = Math.max(0, d.x1 - d.x0);
+                const h = Math.max(0, d.y1 - d.y0);
+                const clipId = `tm-clip-${i}`;
+                const cell = d3.select(this);
 
-            cells.each(function (d) {
-                const w = d.x1 - d.x0;
-                const h = d.y1 - d.y0;
-                appendWrappedLabel(d3.select(this), d.data.name, `${d.data.share.toFixed(1)}%`, w, h);
+                cell.append("clipPath")
+                    .attr("id", clipId)
+                    .append("rect")
+                    .attr("width", Math.max(0, w - 4))
+                    .attr("height", Math.max(0, h - 2));
+
+                cell.append("rect")
+                    .attr("width", w)
+                    .attr("height", h)
+                    .attr("rx", 3)
+                    .attr("fill", categoryColor(d.data.dominant))
+                    .attr("stroke", "#ffffff")
+                    .attr("stroke-width", 2)
+                    .on("mouseenter", event => {
+                        treemapG.selectAll(".tm-cell rect").style("opacity", 0.45);
+                        d3.select(event.currentTarget).style("opacity", 1);
+                        tooltip
+                            .style("opacity", 1)
+                            .html(
+                                `<strong>${d.data.name}</strong><br>` +
+                                `Hospitalisations: ${d.data.value.toLocaleString()}<br>` +
+                                `Share: ${d.data.share.toFixed(1)}%`
+                            );
+                        moveTooltip(event);
+                    })
+                    .on("mousemove", moveTooltip)
+                    .on("mouseleave", () => {
+                        treemapG.selectAll(".tm-cell rect").style("opacity", 1);
+                        tooltip.style("opacity", 0);
+                    });
+
+                appendWrappedLabel(cell, d.data.name, `${d.data.share.toFixed(1)}%`, w, h, clipId);
             });
         }
 
