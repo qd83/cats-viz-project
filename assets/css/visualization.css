@@ -285,3 +285,28 @@
         grid-template-columns: 1fr;
     }
 }
+/* Treemap styles (Q3) */
+.tm-cell rect {
+    transition: opacity 0.15s ease;
+    cursor: pointer;
+}
+
+.tm-label {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #1a1a1a;
+    pointer-events: none;
+}
+
+.tm-pct {
+    font-size: 11px;
+    font-weight: 500;
+    fill: #2c2c2c;
+    pointer-events: none;
+}
+
+.tm-legend-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    fill: #1a1a1a;
+}
