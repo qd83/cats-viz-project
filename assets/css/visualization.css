@@ -1,11 +1,12 @@
-/* Side-by-side 2-column grid layout */
+﻿/* Side-by-side 2-column grid layout */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr; /* Equal width: left & right */
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
     align-items: start;
     width: 100%;
 }
+
 /* Let each chart fill its grid column */
 .responsive-svg-container {
     container-type: inline-size;
@@ -19,16 +20,14 @@
     padding: clamp(8px, 1.8cqw, 15px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
-/* chart controls toolbar */
+
+/* Chart controls toolbar */
 .chart-controls {
     font-size: clamp(10px, 0.45rem + 0.65cqw, 13px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    /* gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 10px; */
     gap: 0.5em;
     margin-bottom: 0.75em;
     padding-bottom: 0.65em;
@@ -39,7 +38,6 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    /* gap: 6px; */
     gap: 0.45em;
 }
 
@@ -59,19 +57,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* gap: 10px; */
     gap: 0.7em;
     background-color: #ffffff;
     color: #2a2a2a;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    /* padding: 6px 12px;
-    font-size: 13px; */
     padding: 0.42em 0.85em;
     font-size: 0.95em;
     font-weight: 500;
     cursor: pointer;
-    /* min-width: 150px; */
     min-width: min(195px, 35cqw);
     transition: all 0.2s ease;
 }
@@ -82,9 +76,8 @@
 }
 
 .dropdown-arrow {
-    /* font-size: 10px; */
     font-size: 0.8em;
-    color:#9b9b9b;
+    color: #9b9b9b;
     transition: transform 0.2s ease;
 }
 
@@ -95,7 +88,7 @@
 .dropdown-menu {
     display: none;
     position: absolute;
-    top: calc(100% + 4px); /* distance dropdown button and dropdown menu */
+    top: calc(100% + 4px);
     background-color: #ffffff;
     border: 1px solid #ced4da;
     border-radius: 8px;
@@ -114,7 +107,6 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-
     padding: 4px 8px 10px 8px;
     border-bottom: 1px solid #eef0f3;
     font-size: 12px;
@@ -190,8 +182,6 @@
     color: #333333;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    /* padding: 6px 12px;
-    font-size: 12px; */
     padding: 0.42em 0.8em;
     font-size: 0.9em;
     font-weight: 500;
@@ -205,8 +195,6 @@
 }
 
 .zoom-button.icon-button {
-    /* padding: 6px 10px;
-    font-size: 14px; */
     padding: 0.42em 0.65em;
     font-size: 1.05em;
     font-weight: 700;
@@ -247,7 +235,7 @@
 
 .x-axis .tick text,
 .y-axis .tick text {
-    font-size: 13px; /* Increased from D3 default 10px */
+    font-size: 13px;
     fill: #374151;
     font-weight: 500;
 }
@@ -302,8 +290,6 @@
     color: #2a2a2a;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    /* padding: 5px 12px;
-    font-size: 13px; */
     padding: 0.38em 0.8em;
     font-size: 0.95em;
     font-weight: 500;
@@ -326,7 +312,36 @@
     pointer-events: none;
     user-select: none;
 }
-/* Age, gender & severity panel (Q4) */
+
+/* Counterparty controls & layout */
+.cp-controls {
+    justify-content: flex-start;
+    gap: 12px 16px;
+}
+
+.cp-select {
+    background-color: #ffffff;
+    color: #2a2a2a;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.cp-select:hover {
+    background-color: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.cp-empty-msg {
+    font-size: 14px;
+    fill: #6c757d;
+    color: #6c757d;
+}
+
+/* Age and gender breakdown panel */
 .ag-layout {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -339,11 +354,6 @@
     flex-direction: column;
     gap: 14px;
     align-items: center;
-}
-
-.ag-donut-box {
-    width: 100%;
-    max-width: 260px;
 }
 
 .ag-kpi-card {
