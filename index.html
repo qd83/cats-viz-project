@@ -76,19 +76,29 @@
             </section>
            <section id="age-section">
     <div id="age-dashboard" class="responsive-svg-container">
-        <div class="chart-controls cp-controls">
+        <div class="ag-mode-bar">
+            <span class="ag-mode-badge" id="ag-mode-badge">Story Focus: Pedal cyclist • Non-collision (2019–2020)</span>
+            <button type="button" class="ag-details-btn" id="ag-details-btn">Details &amp; Explore All</button>
+        </div>
+
+        <div class="chart-controls cp-controls ag-freestyle-controls" id="ag-freestyle-controls" style="display: none;">
+            <div class="control-group">
+                <label class="control-label" for="ag-year-select">Year:</label>
+                <select id="ag-year-select" class="cp-select"></select>
+            </div>
+
             <div class="control-group">
                 <label class="control-label" for="ag-road-user-select">Road User:</label>
                 <select id="ag-road-user-select" class="cp-select"></select>
             </div>
 
             <div class="control-group">
-                <label class="control-label" for="ag-age-group-select">Age Group:</label>
-                <select id="ag-age-group-select" class="cp-select"></select>
+                <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
+                <select id="ag-counterparty-select" class="cp-select"></select>
             </div>
 
             <div class="control-group">
-                <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
+                <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset All</button>
             </div>
         </div>
 
@@ -98,12 +108,12 @@
                 <div class="ag-kpi-card">
                     <span class="ag-kpi-label">Total Cases</span>
                     <span class="ag-kpi-value" id="ag-total-cases">--</span>
-                    <span class="ag-kpi-sub" id="ag-total-context">All Road Users • All Ages</span>
+                    <span class="ag-kpi-sub" id="ag-total-context">Pedal cyclist • Non-collision</span>
                 </div>
                 <div class="ag-kpi-card">
                     <span class="ag-kpi-label">Avg Bed Days</span>
                     <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
-                    <span class="ag-kpi-sub" id="ag-kpi-context">All Road Users • All Ages</span>
+                    <span class="ag-kpi-sub" id="ag-kpi-context">Pedal cyclist • Non-collision</span>
                 </div>
             </div>
         </div>
