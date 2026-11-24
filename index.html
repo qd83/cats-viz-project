@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
     <head>
         <meta charset="UTF-8">
@@ -74,86 +74,41 @@
     </div>
 </section>
             </section>
-            <section id="age-section">
-                <div id="age-dashboard" class="responsive-svg-container">
-                    <div class="chart-controls cp-controls">
-                        <div class="control-group">
-                            <label class="control-label" for="ag-year-select">Year:</label>
-                            <select id="ag-year-select" class="cp-select"></select>
-                        </div>
+           <section id="age-section">
+    <div id="age-dashboard" class="responsive-svg-container">
+        <div class="chart-controls cp-controls">
+            <div class="control-group">
+                <label class="control-label" for="ag-road-user-select">Road User:</label>
+                <select id="ag-road-user-select" class="cp-select"></select>
+            </div>
 
-                        <div class="control-group">
-                            <span class="control-label">Road User:</span>
-                            <div class="multiselect-dropdown" id="ag-road-user-dropdown">
-                                <button type="button" class="dropdown-toggle" id="ag-road-user-toggle" aria-expanded="false">
-                                    <span id="ag-road-user-text">All Road Users</span>
-                                    <span class="dropdown-arrow">▼</span>
-                                </button>
-                                <div class="dropdown-menu" id="ag-road-user-menu">
-                                    <div class="dropdown-actions">
-                                        <button type="button" class="action-link" id="ag-road-user-all">Select All</button>
-                                        <span class="divider">|</span>
-                                        <button type="button" class="action-link" id="ag-road-user-none">Deselect All</button>
-                                    </div>
-                                    <div class="checkbox-list" id="ag-road-user-list"></div>
-                                </div>
-                            </div>
-                        </div>
+            <div class="control-group">
+                <label class="control-label" for="ag-age-group-select">Age Group:</label>
+                <select id="ag-age-group-select" class="cp-select"></select>
+            </div>
 
-                        <div class="control-group">
-                            <span class="control-label">Counterparty:</span>
-                            <div class="multiselect-dropdown" id="ag-counterparty-dropdown">
-                                <button type="button" class="dropdown-toggle" id="ag-counterparty-toggle" aria-expanded="false">
-                                    <span id="ag-counterparty-text">All Counterparties</span>
-                                    <span class="dropdown-arrow">▼</span>
-                                </button>
-                                <div class="dropdown-menu" id="ag-counterparty-menu">
-                                    <div class="dropdown-actions">
-                                        <button type="button" class="action-link" id="ag-counterparty-all">Select All</button>
-                                        <span class="divider">|</span>
-                                        <button type="button" class="action-link" id="ag-counterparty-none">Deselect All</button>
-                                    </div>
-                                    <div class="checkbox-list" id="ag-counterparty-list"></div>
-                                </div>
-                            </div>
-                        </div>
+            <div class="control-group">
+                <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
+            </div>
+        </div>
 
-                        <div class="control-group">
-                            <span class="control-label">Age Groups:</span>
-                            <div class="multiselect-dropdown" id="ag-age-dropdown">
-                                <button type="button" class="dropdown-toggle" id="ag-age-toggle" aria-expanded="false">
-                                    <span id="ag-age-text">All Ages</span>
-                                    <span class="dropdown-arrow">▼</span>
-                                </button>
-                                <div class="dropdown-menu" id="ag-age-menu">
-                                    <div class="dropdown-actions">
-                                        <button type="button" class="action-link" id="ag-age-all">Select All</button>
-                                        <span class="divider">|</span>
-                                        <button type="button" class="action-link" id="ag-age-none">Deselect All</button>
-                                    </div>
-                                    <div class="checkbox-list" id="ag-age-list"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="control-group">
-                            <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
-                        </div>
-                    </div>
-
-                    <div class="ag-layout">
-                        <div id="age-bar-chart" class="ag-bar-panel"></div>
-                        <div class="ag-side-panel">
-                            <div id="gender-donut-chart" class="ag-donut-box"></div>
-                            <div class="ag-kpi-card">
-                                <span class="ag-kpi-label">Avg Bed Days</span>
-                                <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
-                                <span class="ag-kpi-sub" id="ag-kpi-context">All selected cohorts</span>
-                            </div>
-                        </div>
-                    </div>
+        <div class="ag-layout">
+            <div id="age-bar-chart" class="ag-bar-panel"></div>
+            <div class="ag-side-panel">
+                <div class="ag-kpi-card">
+                    <span class="ag-kpi-label">Total Cases</span>
+                    <span class="ag-kpi-value" id="ag-total-cases">--</span>
+                    <span class="ag-kpi-sub" id="ag-total-context">All Road Users • All Ages</span>
                 </div>
-            </section>
+                <div class="ag-kpi-card">
+                    <span class="ag-kpi-label">Avg Bed Days</span>
+                    <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
+                    <span class="ag-kpi-sub" id="ag-kpi-context">All Road Users • All Ages</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
         </main>
 
