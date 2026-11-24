@@ -64,7 +64,12 @@
                 <!-- Q3: Crash counterparty treemap section -->
                 <section id="counterparty-section" class="grid-section-slot">
                     <div id="counterparty-bar-chart" class="responsive-svg-container">
-                        <div class="chart-controls cp-controls">
+                        <div class="viz-mode-bar">
+                            <span class="viz-mode-badge" id="cp-mode-badge">Road User: Pedal cyclist</span>
+                            <button type="button" class="viz-details-btn" id="cp-details-btn">Details</button>
+                        </div>
+
+                        <div class="chart-controls cp-controls" id="cp-filter-controls">
                             <div class="control-group">
                                 <label class="control-label" for="cp-year-select">Year:</label>
                                 <select id="cp-year-select" class="cp-select"></select>
@@ -73,11 +78,6 @@
                             <div class="control-group">
                                 <label class="control-label" for="cp-road-user-select">Road User:</label>
                                 <select id="cp-road-user-select" class="cp-select"></select>
-                            </div>
-
-                            <div class="control-group">
-                                <label class="control-label" for="cp-age-group-select">Age Group:</label>
-                                <select id="cp-age-group-select" class="cp-select"></select>
                             </div>
 
                             <div class="control-group">
@@ -104,11 +104,6 @@
                             <div class="control-group">
                                 <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
                                 <select id="ag-counterparty-select" class="cp-select"></select>
-                            </div>
-
-                            <div class="control-group">
-                                <label class="control-label" for="ag-age-group-select">Age Group:</label>
-                                <select id="ag-age-group-select" class="cp-select"></select>
                             </div>
 
                             <div class="control-group">

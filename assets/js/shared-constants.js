@@ -8,3 +8,4 @@ const innerHeight = height - margin.top - margin.bottom;
 // Shared domain constants across charts
 const AGE_ORDER = ["0-7", "8-16", "17-25", "26-39", "40-64", "65-74", "75+"];
 const SEX_KEYS = ["Male", "Female"];
+const DEFAULT_ROAD_USER = "Pedal cyclist";

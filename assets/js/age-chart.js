@@ -30,12 +30,11 @@
         const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser))).sort(d3.ascending);
         const counterparties = Array.from(new Set(rawData.map(d => d.counterparty))).sort(d3.ascending);
 
-        // Active filter state
+        // Active filter state (no age group filter)
         const state = {
             year: "All",
             roadUser: "All",
-            counterparty: "All",
-            ageGroup: "All"
+            counterparty: "All"
         };
 
         const sexColor = d3.scaleOrdinal()
@@ -138,7 +137,7 @@
             .attr("font-weight", "600")
             .text("Hospitalisations");
 
-        // Populate filter dropdown controls
+        // Populate Year, Road User, and Counterparty filter controls
         const yearSelect = d3.select("#ag-year-select").html("");
         yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
@@ -150,10 +149,6 @@
         const cpSelect = d3.select("#ag-counterparty-select").html("");
         cpSelect.append("option").attr("value", "All").text("All Counterparties");
         counterparties.forEach(cp => cpSelect.append("option").attr("value", cp).text(cp));
-
-        const ageSelect = d3.select("#ag-age-group-select").html("");
-        ageSelect.append("option").attr("value", "All").text("All Age Groups");
-        AGE_ORDER.forEach(ag => ageSelect.append("option").attr("value", ag).text(ag));
 
         yearSelect.on("change", function () {
             state.year = this.value === "All" ? "All" : +this.value;
@@ -170,27 +165,20 @@
             updateChart();
         });
 
-        ageSelect.on("change", function () {
-            state.ageGroup = this.value;
-            updateChart();
-        });
-
         // Reset all filters to default full dataset
         d3.select("#ag-reset-button").on("click", () => {
             state.year = "All";
             state.roadUser = "All";
             state.counterparty = "All";
-            state.ageGroup = "All";
 
             yearSelect.property("value", "All");
             ruSelect.property("value", "All");
             cpSelect.property("value", "All");
-            ageSelect.property("value", "All");
 
             updateChart();
         });
 
-        // Update KPI cards for active or hovered subset
+        // Update KPI cards for active or hovered age cohort
         function updateKPIs(subset, contextLabel) {
             const totalInjuries = d3.sum(subset, d => d.injuries);
             const totalBedDays = d3.sum(subset, d => d.bedDays);
@@ -207,21 +195,17 @@
             const filtered = rawData.filter(d =>
                 (state.year === "All" || d.year === state.year) &&
                 (state.roadUser === "All" || d.roadUser === state.roadUser) &&
-                (state.counterparty === "All" || d.counterparty === state.counterparty) &&
-                (state.ageGroup === "All" || d.ageGroup === state.ageGroup)
+                (state.counterparty === "All" || d.counterparty === state.counterparty)
             );
 
             const yearLabel = state.year === "All" ? "2011–2021" : state.year;
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
             const cpLabel = state.counterparty === "All" ? "All Counterparties" : state.counterparty;
-            const ageLabel = state.ageGroup === "All" ? "All Ages" : `Age ${state.ageGroup}`;
 
-            const defaultContext = `${ruLabel} • ${ageLabel} (${yearLabel})`;
-            subtitleText.text(`${ruLabel} • ${cpLabel} • ${ageLabel} (${yearLabel})`);
+            const defaultContext = `${ruLabel} • ${cpLabel} (${yearLabel})`;
+            subtitleText.text(`${ruLabel} • ${cpLabel} (${yearLabel})`);
 
-            const visibleAges = state.ageGroup === "All" ? AGE_ORDER : [state.ageGroup];
-
-            const byAge = visibleAges.map(ageGroup => {
+            const byAge = AGE_ORDER.map(ageGroup => {
                 const rows = filtered.filter(d => d.ageGroup === ageGroup);
                 const male = d3.sum(rows.filter(d => d.sex === "Male"), d => d.injuries);
                 const female = d3.sum(rows.filter(d => d.sex === "Female"), d => d.injuries);
@@ -242,7 +226,7 @@
             const stackedSeries = d3.stack().keys(SEX_KEYS)(byAge);
 
             const xScale = d3.scaleBand()
-                .domain(visibleAges)
+                .domain(AGE_ORDER)
                 .range([0, agInnerWidth])
                 .padding(0.25);
 

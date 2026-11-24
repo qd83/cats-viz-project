@@ -7,7 +7,7 @@
     width: 100%;
 }
 
-/* Allow existing section elements to place their card directly into the 2x2 grid */
+/* Place existing section elements directly into the 2x2 grid */
 .grid-section-slot {
     display: contents;
 }
@@ -324,6 +324,46 @@
 .bar-value-label {
     pointer-events: none;
     user-select: none;
+}
+
+/* Mode bar and Details button for treemap */
+.viz-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+}
+
+.viz-mode-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2a2a2a;
+}
+
+.viz-details-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #4e79a7;
+    border: 1px solid #4e79a7;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.viz-details-btn:hover {
+    background-color: #3c6088;
+}
+
+.viz-details-btn.is-open {
+    background-color: #ffffff;
+    color: #4e79a7;
 }
 
 /* Counterparty controls & layout */

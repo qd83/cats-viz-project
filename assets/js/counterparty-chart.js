@@ -30,14 +30,16 @@
     function initCounterpartyTreemap(rawData) {
         const years = Array.from(new Set(rawData.map(d => d.year))).sort(d3.ascending);
         const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser))).sort(d3.ascending);
-        const ageGroups = AGE_ORDER.filter(ag => rawData.some(d => d.ageGroup === ag));
         const counterparties = Array.from(new Set(rawData.map(d => d.counterparty))).sort(d3.ascending);
 
-        // Active filter state
+        // Default road user is Pedal cyclist unless Details expands to All Road Users
+        const defaultRoadUser = roadUsers.includes(DEFAULT_ROAD_USER) ? DEFAULT_ROAD_USER : "All";
+
+        // Active filter state (no age group filter)
         const state = {
             year: "All",
-            roadUser: "All",
-            ageGroup: "All"
+            roadUser: defaultRoadUser,
+            detailsOpen: false
         };
 
         const colorScale = d3.scaleOrdinal().domain(counterparties).range(PALETTE);
@@ -81,7 +83,7 @@
             .style("margin", "8px 0 0")
             .text("No hospitalisations match the selected filters.");
 
-        // Populate filter dropdown controls
+        // Populate Year and Road User filter controls
         const yearSelect = d3.select("#cp-year-select").html("");
         yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
@@ -90,9 +92,35 @@
         ruSelect.append("option").attr("value", "All").text("All Road Users");
         roadUsers.forEach(ru => ruSelect.append("option").attr("value", ru).text(ru));
 
-        const ageSelect = d3.select("#cp-age-group-select").html("");
-        ageSelect.append("option").attr("value", "All").text("All Age Groups");
-        ageGroups.forEach(ag => ageSelect.append("option").attr("value", ag).text(ag));
+        const detailsBtn = d3.select("#cp-details-btn");
+        const modeBadge = d3.select("#cp-mode-badge");
+
+        // Sync select controls and badge with current state
+        function syncControls() {
+            yearSelect.property("value", state.year);
+            ruSelect.property("value", state.roadUser);
+            detailsBtn
+                .classed("is-open", state.detailsOpen)
+                .text(state.detailsOpen ? "Default View" : "Details");
+            modeBadge.text(
+                state.roadUser === "All"
+                    ? "Road User: All Road Users"
+                    : `Road User: ${state.roadUser}`
+            );
+        }
+
+        // Toggle between default Pedal cyclist view and All Road Users detail view
+        detailsBtn.on("click", () => {
+            if (!state.detailsOpen) {
+                state.detailsOpen = true;
+                state.roadUser = "All";
+            } else {
+                state.detailsOpen = false;
+                state.roadUser = defaultRoadUser;
+            }
+            syncControls();
+            renderTreemap();
+        });
 
         yearSelect.on("change", function () {
             state.year = this.value === "All" ? "All" : +this.value;
@@ -101,24 +129,17 @@
 
         ruSelect.on("change", function () {
             state.roadUser = this.value;
+            state.detailsOpen = this.value === "All";
+            syncControls();
             renderTreemap();
         });
 
-        ageSelect.on("change", function () {
-            state.ageGroup = this.value;
-            renderTreemap();
-        });
-
-        // Reset all filters to default full dataset
+        // Reset filters back to default Pedal cyclist and all years
         d3.select("#cp-reset-button").on("click", () => {
             state.year = "All";
-            state.roadUser = "All";
-            state.ageGroup = "All";
-
-            yearSelect.property("value", "All");
-            ruSelect.property("value", "All");
-            ageSelect.property("value", "All");
-
+            state.roadUser = defaultRoadUser;
+            state.detailsOpen = false;
+            syncControls();
             renderTreemap();
         });
 
@@ -126,15 +147,13 @@
         function renderTreemap() {
             const filtered = rawData.filter(d =>
                 (state.year === "All" || d.year === state.year) &&
-                (state.roadUser === "All" || d.roadUser === state.roadUser) &&
-                (state.ageGroup === "All" || d.ageGroup === state.ageGroup)
+                (state.roadUser === "All" || d.roadUser === state.roadUser)
             );
 
             const yearLabel = state.year === "All" ? "2011–2021" : state.year;
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
-            const ageLabel = state.ageGroup === "All" ? "All Ages" : `Age ${state.ageGroup}`;
 
-            titleText.text(`Hospitalisations by Crash Counterparty (${ruLabel} • ${ageLabel}, ${yearLabel})`);
+            titleText.text(`Hospitalisations by Crash Counterparty (${ruLabel}, ${yearLabel})`);
 
             const grouped = Array.from(
                 d3.rollup(
@@ -233,6 +252,7 @@
             });
         }
 
+        syncControls();
         renderTreemap();
     }
 })();
