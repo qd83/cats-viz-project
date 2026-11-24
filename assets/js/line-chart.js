@@ -41,7 +41,8 @@ const drawMultiLinesChart = data => {
 
 
     // control category filtering with Set
-    const selectedCategories = new Set(categories);
+    const defaultCategories = ["Car driver", "Motorcyclist", "Pedal cyclist"];
+    const selectedCategories = new Set(defaultCategories);
 
     const minYear = d3.min(data, d => d.year);
     const maxYear = d3.max(data, d => d.year);
@@ -82,9 +83,9 @@ const drawMultiLinesChart = data => {
 
     const bottomAxis = d3.axisBottom(xScale)
         .tickValues(d3.range(minYear, maxYear + 1))
-        .tickFormat(d3.format("d"));
+        .tickFormat(year => (year === 2012 || year === 2017 ? `${year}*` : d3.format("d")(year)));
 
-    innerChart.append("g")
+    const xAxisGroup = innerChart.append("g")
         .attr("class", "x-axis")
         .attr("transform", `translate(0, ${innerHeight})`)
         .call(bottomAxis);
@@ -147,6 +148,61 @@ const drawMultiLinesChart = data => {
             .style("top", `${event.pageY - 24}px`);  // 24px above cursor
     };
 
+    // vertical dashed marker lines for series breaks (2012 VIC & 2017 NSW)
+    const breakYears = [2012, 2017];
+    const breakNotes = {
+        2012: "<strong>* 2012 Series Break (Victoria):</strong><br>Administrative changes in Victorian hospital admission criteria created a series break in consistency.",
+        2017: "<strong>* 2017 Series Break (New South Wales):</strong><br>Administrative changes in NSW hospital admission criteria created a series break in consistency."
+    };
+
+    const breakLinesGroup = chartBody.append("g").attr("class", "series-break-lines");
+    breakYears.forEach(year => {
+        const g = breakLinesGroup.append("g")
+            .attr("class", "break-line-group")
+            .style("cursor", "pointer")
+            .on("mouseenter", event => {
+                tooltip.style("opacity", 1).html(breakNotes[year]);
+                updateTooltipPosition(event);
+            })
+            .on("mousemove", updateTooltipPosition)
+            .on("mouseleave", () => {
+                tooltip.style("opacity", 0);
+            });
+
+        // Visible dashed line
+        g.append("line")
+            .attr("class", "break-line")
+            .attr("x1", xScale(year))
+            .attr("x2", xScale(year))
+            .attr("y1", 0)
+            .attr("y2", innerHeight)
+            .attr("stroke", "#676767")
+            .attr("stroke-dasharray", "3,3")
+
+        // wider hit box (14px) for easy hover
+        g.append("line")
+            .attr("class", "break-line-hitarea")
+            .attr("x1", xScale(year))
+            .attr("x2", xScale(year))
+            .attr("y1", 0)
+            .attr("y2", innerHeight)
+            .attr("stroke", "transparent")
+            .attr("stroke-width", 14);
+    });
+
+    // hover tooltip for 2012* and 2017* ticks
+    xAxisGroup.selectAll(".tick")
+        .filter(d => breakYears.includes(d))
+        .style("cursor", "pointer")
+        .on("mouseenter", (event, d) => {
+            tooltip.style("opacity", 1).html(breakNotes[d]);
+            updateTooltipPosition(event);
+        })
+        .on("mousemove", updateTooltipPosition)
+        .on("mouseleave", () => {
+            tooltip.style("opacity", 0);
+        });
+
     const setHighlight = (targetGroupNode, isHovered) => {
         innerChart.selectAll(".category-group")
             .style("opacity", isHovered ? 0.15 : 1);
@@ -156,7 +212,7 @@ const drawMultiLinesChart = data => {
             d3.select(targetGroupNode)
                 .style("opacity", 1);
             d3.select(targetGroupNode)
-                .select(".line")
+                .selectAll(".line")
                 .attr("stroke-width", 3.8);
         }
     };
@@ -310,8 +366,9 @@ const drawMultiLinesChart = data => {
     };
 
     categories.forEach(category => {
+        const isChecked = selectedCategories.has(category);
         const item = checkboxList.append("label").attr("class", "checkbox-item");
-        item.append("input").attr("type", "checkbox").attr("value", category).property("checked", true)
+        item.append("input").attr("type", "checkbox").attr("value", category).property("checked", isChecked)
             .on("change", function () {
                 this.checked ? selectedCategories.add(category) : selectedCategories.delete(category);
                 updateDropdownText();
@@ -320,6 +377,7 @@ const drawMultiLinesChart = data => {
         item.append("span").attr("class", "color-swatch").style("background-color", colorScale(category));
         item.append("span").attr("class", "category-name").text(category);
     });
+    updateDropdownText(); // update to 3/12 road users
 
     const toggleAll = select => {
         categories.forEach(c => select ? selectedCategories.add(c) : selectedCategories.delete(c));
@@ -399,6 +457,7 @@ const drawMultiLinesChart = data => {
     });
 
     d3.select("#button-zoom-1k").on("click", () => zoomToY(1000));
+
 
     // const categoryGroups = innerChart.selectAll(".category-group")
     //     .data(groupedData)

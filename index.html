@@ -16,7 +16,7 @@
 
         </nav>
         <main>
-            <section>
+            <div class="dashboard-grid">
                 <div id="multiple-line-chart" class="responsive-svg-container">
                     <div class="chart-controls">
                         <div class="control-group">
@@ -48,16 +48,22 @@
                         </div>
 
                     </div>
-
-                    
                 </div>
-            </section>
 
-            <section>
+
                 <div id="diverging-chart" class="responsive-svg-container">
-
+                    <div class="chart-controls">
+                        <div class="control-group">
+                            <span class="control-label">Baseline Year:</span>
+                            <select id="diverging-start-year" class="year-select"></select>
+                        </div>
+                        <div class="control-group">
+                            <span class="control-label">Comparison Year:</span>
+                            <select id="diverging-end-year" class="year-select"></select>
+                        </div>
+                    </div>
                 </div>
-            </section>
+            </div>
 
         </main>
 
