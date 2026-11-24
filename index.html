@@ -16,6 +16,7 @@
         </nav>
         <main>
             <div class="dashboard-grid">
+                <!-- Q1: Multi-line road user trend -->
                 <div id="multiple-line-chart" class="responsive-svg-container">
                     <div class="chart-controls">
                         <div class="control-group">
@@ -46,6 +47,7 @@
                     </div>
                 </div>
 
+                <!-- Q2: Diverging year-over-year net change -->
                 <div id="diverging-chart" class="responsive-svg-container">
                     <div class="chart-controls">
                         <div class="control-group">
@@ -58,80 +60,80 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Q3: Crash counterparty treemap section -->
+                <section id="counterparty-section" class="grid-section-slot">
+                    <div id="counterparty-bar-chart" class="responsive-svg-container">
+                        <div class="chart-controls cp-controls">
+                            <div class="control-group">
+                                <label class="control-label" for="cp-year-select">Year:</label>
+                                <select id="cp-year-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="cp-road-user-select">Road User:</label>
+                                <select id="cp-road-user-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="cp-age-group-select">Age Group:</label>
+                                <select id="cp-age-group-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <button type="button" class="zoom-button reset-button" id="cp-reset-button">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Q4: Age and gender breakdown section -->
+                <section id="age-section" class="grid-section-slot">
+                    <div id="age-dashboard" class="responsive-svg-container">
+                        <div class="chart-controls cp-controls">
+                            <div class="control-group">
+                                <label class="control-label" for="ag-year-select">Year:</label>
+                                <select id="ag-year-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="ag-road-user-select">Road User:</label>
+                                <select id="ag-road-user-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
+                                <select id="ag-counterparty-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="ag-age-group-select">Age Group:</label>
+                                <select id="ag-age-group-select" class="cp-select"></select>
+                            </div>
+
+                            <div class="control-group">
+                                <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
+                            </div>
+                        </div>
+
+                        <div class="ag-layout">
+                            <div id="age-bar-chart" class="ag-bar-panel"></div>
+                            <div class="ag-side-panel">
+                                <div class="ag-kpi-card">
+                                    <span class="ag-kpi-label">Total Cases</span>
+                                    <span class="ag-kpi-value" id="ag-total-cases">--</span>
+                                    <span class="ag-kpi-sub" id="ag-total-context">All selected cohorts</span>
+                                </div>
+                                <div class="ag-kpi-card">
+                                    <span class="ag-kpi-label">Avg Bed Days</span>
+                                    <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
+                                    <span class="ag-kpi-sub" id="ag-kpi-context">All selected cohorts</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
-
-            <!-- Crash counterparty visualization section -->
-            <section id="counterparty-section">
-                <div id="counterparty-bar-chart" class="responsive-svg-container">
-                    <div class="chart-controls cp-controls">
-                        <div class="control-group">
-                            <label class="control-label" for="cp-year-select">Year:</label>
-                            <select id="cp-year-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <label class="control-label" for="cp-road-user-select">Road User:</label>
-                            <select id="cp-road-user-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <label class="control-label" for="cp-age-group-select">Age Group:</label>
-                            <select id="cp-age-group-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <button type="button" class="zoom-button reset-button" id="cp-reset-button">Reset</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Age and gender breakdown section -->
-            <section id="age-section">
-                <div id="age-dashboard" class="responsive-svg-container">
-                    <div class="chart-controls cp-controls">
-                        <div class="control-group">
-                            <label class="control-label" for="ag-year-select">Year:</label>
-                            <select id="ag-year-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <label class="control-label" for="ag-road-user-select">Road User:</label>
-                            <select id="ag-road-user-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
-                            <select id="ag-counterparty-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <label class="control-label" for="ag-age-group-select">Age Group:</label>
-                            <select id="ag-age-group-select" class="cp-select"></select>
-                        </div>
-
-                        <div class="control-group">
-                            <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
-                        </div>
-                    </div>
-
-                    <div class="ag-layout">
-                        <div id="age-bar-chart" class="ag-bar-panel"></div>
-                        <div class="ag-side-panel">
-                            <div class="ag-kpi-card">
-                                <span class="ag-kpi-label">Total Cases</span>
-                                <span class="ag-kpi-value" id="ag-total-cases">--</span>
-                                <span class="ag-kpi-sub" id="ag-total-context">All selected cohorts</span>
-                            </div>
-                            <div class="ag-kpi-card">
-                                <span class="ag-kpi-label">Avg Bed Days</span>
-                                <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
-                                <span class="ag-kpi-sub" id="ag-kpi-context">All selected cohorts</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
         </main>
 
         <footer>
