@@ -325,6 +325,7 @@
 .bar-value-label {
     pointer-events: none;
     user-select: none;
+}
 /* Age, gender & severity panel (Q4) */
 .ag-layout {
     display: grid;
