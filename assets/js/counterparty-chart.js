@@ -1,10 +1,8 @@
-ï»¿(() => {
+const { width: tmWidth, height: tmHeight, margin: tmMargin } = window.CHART_LAYOUT.treemap;
+const tmInnerWidth = tmWidth - tmMargin.left - tmMargin.right;
+const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
+(() => {
     // Treemap dimensions and margins
-    const tmWidth = 860;
-    const tmHeight = 440;
-    const tmMargin = { top: 44, right: 16, bottom: 16, left: 16 };
-    const tmInnerWidth = tmWidth - tmMargin.left - tmMargin.right;
-    const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
 
     // Color scale for crash counterparty categories
     const PALETTE = [
@@ -85,7 +83,7 @@
 
         // Populate Year and Road User filter controls
         const yearSelect = d3.select("#cp-year-select").html("");
-        yearSelect.append("option").attr("value", "All").text("All Years (2011â€“2021)");
+        yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
 
         const ruSelect = d3.select("#cp-road-user-select").html("");
@@ -150,7 +148,7 @@
                 (state.roadUser === "All" || d.roadUser === state.roadUser)
             );
 
-            const yearLabel = state.year === "All" ? "2011â€“2021" : state.year;
+            const yearLabel = state.year === "All" ? "2011–2021" : state.year;
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
 
             titleText.text(`Hospitalisations by Crash Counterparty (${ruLabel}, ${yearLabel})`);
@@ -237,7 +235,7 @@
                     .attr("font-size", "12px")
                     .attr("font-weight", "700")
                     .attr("pointer-events", "none")
-                    .text(boxW < 135 ? `${share}%` : d.data.name.length > 26 ? `${d.data.name.slice(0, 25)}â€¦` : d.data.name);
+                    .text(boxW < 135 ? `${share}%` : d.data.name.length > 26 ? `${d.data.name.slice(0, 25)}…` : d.data.name);
 
                 if (boxH >= 48) {
                     cellG.append("text")

@@ -1,10 +1,8 @@
-ï»¿(() => {
+const { width: agWidth, height: agHeight, margin: agMargin } = window.CHART_LAYOUT.ageBar;
+const agInnerWidth = agWidth - agMargin.left - agMargin.right;
+const agInnerHeight = agHeight - agMargin.top - agMargin.bottom;
+(() => {
     // Stacked bar chart dimensions and margins
-    const agMargin = { top: 72, right: 24, bottom: 55, left: 68 };
-    const agWidth = 580;
-    const agHeight = 420;
-    const agInnerWidth = agWidth - agMargin.left - agMargin.right;
-    const agInnerHeight = agHeight - agMargin.top - agMargin.bottom;
 
     // Load crash details dataset and initialize age-gender chart
     d3.csv("data/crash_details.csv", d => ({
@@ -139,7 +137,7 @@
 
         // Populate Year, Road User, and Counterparty filter controls
         const yearSelect = d3.select("#ag-year-select").html("");
-        yearSelect.append("option").attr("value", "All").text("All Years (2011â€“2021)");
+        yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
 
         const ruSelect = d3.select("#ag-road-user-select").html("");
@@ -198,12 +196,12 @@
                 (state.counterparty === "All" || d.counterparty === state.counterparty)
             );
 
-            const yearLabel = state.year === "All" ? "2011â€“2021" : state.year;
+            const yearLabel = state.year === "All" ? "2011–2021" : state.year;
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
             const cpLabel = state.counterparty === "All" ? "All Counterparties" : state.counterparty;
 
-            const defaultContext = `${ruLabel} â€¢ ${cpLabel} (${yearLabel})`;
-            subtitleText.text(`${ruLabel} â€¢ ${cpLabel} (${yearLabel})`);
+            const defaultContext = `${ruLabel} • ${cpLabel} (${yearLabel})`;
+            subtitleText.text(`${ruLabel} • ${cpLabel} (${yearLabel})`);
 
             const byAge = AGE_ORDER.map(ageGroup => {
                 const rows = filtered.filter(d => d.ageGroup === ageGroup);
@@ -279,7 +277,7 @@
                         .style("opacity", b => (b.data.ageGroup === hoveredAge ? 1 : 0.3));
 
                     const ageSubset = filtered.filter(r => r.ageGroup === hoveredAge);
-                    updateKPIs(ageSubset, `Age ${hoveredAge} â€¢ ${defaultContext}`);
+                    updateKPIs(ageSubset, `Age ${hoveredAge} • ${defaultContext}`);
 
                     const malePct = d.data.total > 0 ? ((d.data.Male / d.data.total) * 100).toFixed(1) : "0.0";
                     const femalePct = d.data.total > 0 ? ((d.data.Female / d.data.total) * 100).toFixed(1) : "0.0";
