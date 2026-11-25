@@ -1,11 +1,4 @@
 ﻿(() => {
-    // Stacked bar chart dimensions and margins
-    const agMargin = { top: 72, right: 24, bottom: 55, left: 68 };
-    const agWidth = 580;
-    const agHeight = 420;
-    const agInnerWidth = agWidth - agMargin.left - agMargin.right;
-    const agInnerHeight = agHeight - agMargin.top - agMargin.bottom;
-
     // Load crash details dataset and initialize age-gender chart
     d3.csv("data/crash_details.csv", d => ({
         year: +d.Year,
@@ -57,32 +50,32 @@
         // Initialize SVG canvas inside existing container
         const container = d3.select("#age-bar-chart").html("");
         const svg = container.append("svg")
-            .attr("viewBox", `0 0 ${agWidth} ${agHeight}`);
+            .attr("viewBox", `0 0 ${width} ${height}`);
 
         const g = svg.append("g")
-            .attr("transform", `translate(${agMargin.left},${agMargin.top})`);
+            .attr("transform", `translate(${margin.left},${margin.top})`);
 
         g.append("text")
             .attr("class", "chart-title")
-            .attr("x", agInnerWidth / 2)
-            .attr("y", -48)
+            .attr("x", innerWidth / 2)
+            .attr("y", -30)
             .attr("text-anchor", "middle")
             .attr("fill", "#1a1a1a")
             .attr("font-size", "15px")
             .attr("font-weight", "700")
             .text("Hospitalisations by Age & Gender");
 
-        const subtitleText = g.append("text")
-            .attr("x", agInnerWidth / 2)
-            .attr("y", -30)
-            .attr("text-anchor", "middle")
-            .attr("fill", "#555555")
-            .attr("font-size", "12px")
-            .attr("font-weight", "500");
+        // const subtitleText = g.append("text")
+        //     .attr("x", innerWidth / 2)
+        //     .attr("y", -30)
+        //     .attr("text-anchor", "middle")
+        //     .attr("fill", "#555555")
+        //     .attr("font-size", "12px")
+        //     .attr("font-weight", "500");
 
         // Gender legend
         const legendG = g.append("g")
-            .attr("transform", `translate(${agInnerWidth / 2 - 75}, -18)`);
+            .attr("transform", `translate(${innerWidth / 2 - 75}, -18)`);
 
         SEX_KEYS.forEach((sex, i) => {
             const item = legendG.append("g")
@@ -104,22 +97,22 @@
         const gridGroup = g.append("g").attr("class", "ag-grid");
         const xAxisGroup = g.append("g")
             .attr("class", "x-axis")
-            .attr("transform", `translate(0,${agInnerHeight})`);
+            .attr("transform", `translate(0,${innerHeight})`);
         const yAxisGroup = g.append("g").attr("class", "y-axis");
         const barsGroup = g.append("g").attr("class", "ag-bars");
 
         const emptyText = g.append("text")
             .attr("class", "cp-empty-msg")
-            .attr("x", agInnerWidth / 2)
-            .attr("y", agInnerHeight / 2)
+            .attr("x", innerWidth / 2)
+            .attr("y", innerHeight / 2)
             .attr("text-anchor", "middle")
             .style("display", "none")
             .text("No hospitalisations match the selected filters.");
 
         g.append("text")
             .attr("class", "axis-label")
-            .attr("x", agInnerWidth / 2)
-            .attr("y", agInnerHeight + 42)
+            .attr("x", innerWidth / 2)
+            .attr("y", innerHeight + 42)
             .attr("text-anchor", "middle")
             .attr("fill", "#2a2a2a")
             .attr("font-size", "12.5px")
@@ -129,7 +122,7 @@
         g.append("text")
             .attr("class", "axis-label")
             .attr("transform", "rotate(-90)")
-            .attr("x", -agInnerHeight / 2)
+            .attr("x", -innerHeight / 2)
             .attr("y", -52)
             .attr("text-anchor", "middle")
             .attr("fill", "#2a2a2a")
@@ -203,7 +196,7 @@
             const cpLabel = state.counterparty === "All" ? "All Counterparties" : state.counterparty;
 
             const defaultContext = `${ruLabel} • ${cpLabel} (${yearLabel})`;
-            subtitleText.text(`${ruLabel} • ${cpLabel} (${yearLabel})`);
+            // subtitleText.text(`${ruLabel} • ${cpLabel} (${yearLabel})`);
 
             const byAge = AGE_ORDER.map(ageGroup => {
                 const rows = filtered.filter(d => d.ageGroup === ageGroup);
@@ -227,18 +220,18 @@
 
             const xScale = d3.scaleBand()
                 .domain(AGE_ORDER)
-                .range([0, agInnerWidth])
+                .range([0, innerWidth])
                 .padding(0.25);
 
             const yScale = d3.scaleLinear()
                 .domain([0, maxTotal || 1])
                 .nice()
-                .range([agInnerHeight, 0]);
+                .range([innerHeight, 0]);
 
             const t = svg.transition().duration(450).ease(d3.easeCubicOut);
 
             gridGroup.transition(t)
-                .call(d3.axisLeft(yScale).ticks(6).tickSize(-agInnerWidth).tickFormat(""))
+                .call(d3.axisLeft(yScale).ticks(6).tickSize(-innerWidth).tickFormat(""))
                 .call(sel => sel.select(".domain").remove())
                 .selectAll("line")
                 .attr("stroke", "#e9ecef")
@@ -260,7 +253,7 @@
                         .attr("class", "ag-bar")
                         .attr("x", d => xScale(d.data.ageGroup))
                         .attr("width", xScale.bandwidth())
-                        .attr("y", agInnerHeight)
+                        .attr("y", innerHeight)
                         .attr("height", 0)
                         .call(sel => sel.transition(t)
                             .attr("y", d => yScale(d[1]))

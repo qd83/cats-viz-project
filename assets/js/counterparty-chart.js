@@ -1,11 +1,4 @@
 ﻿(() => {
-    // Treemap dimensions and margins
-    const tmWidth = 860;
-    const tmHeight = 440;
-    const tmMargin = { top: 44, right: 16, bottom: 16, left: 16 };
-    const tmInnerWidth = tmWidth - tmMargin.left - tmMargin.right;
-    const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
-
     // Color scale for crash counterparty categories
     const PALETTE = [
         "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f",
@@ -62,11 +55,11 @@
         container.selectAll("svg, .cp-empty-msg").remove();
 
         const svg = container.append("svg")
-            .attr("viewBox", `0 0 ${tmWidth} ${tmHeight}`);
+            .attr("viewBox", `0 0 ${width} ${height}`);
 
         const titleText = svg.append("text")
             .attr("class", "chart-title")
-            .attr("x", tmWidth / 2)
+            .attr("x", width / 2)
             .attr("y", 22)
             .attr("text-anchor", "middle")
             .attr("fill", "#1a1a1a")
@@ -74,7 +67,7 @@
             .attr("font-weight", "700");
 
         const g = svg.append("g")
-            .attr("transform", `translate(${tmMargin.left},${tmMargin.top})`);
+            .attr("transform", `translate(${margin.left},${margin.top})`);
 
         const emptyText = container.append("p")
             .attr("class", "cp-empty-msg")
@@ -183,7 +176,7 @@
                 .sort((a, b) => b.value - a.value);
 
             d3.treemap()
-                .size([tmInnerWidth, tmInnerHeight])
+                .size([innerWidth, innerHeight])
                 .paddingInner(3)
                 .round(true)(root);
 
