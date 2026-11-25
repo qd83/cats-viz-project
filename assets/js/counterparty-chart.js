@@ -1,7 +1,3 @@
-const { width: tmWidth, height: tmHeight, margin: tmMargin } = window.CHART_LAYOUT.treemap;
-const tmInnerWidth = tmWidth - tmMargin.left - tmMargin.right;
-const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
-
 (() => {
     // Color scale for crash counterparty categories
     const PALETTE = [
@@ -59,11 +55,11 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
         container.selectAll("svg, .cp-empty-msg").remove();
 
         const svg = container.append("svg")
-            .attr("viewBox", `0 0 ${tmWidth} ${tmHeight}`);
+            .attr("viewBox", `0 0 ${width} ${height}`);
 
         const titleText = svg.append("text")
             .attr("class", "chart-title")
-            .attr("x", tmWidth / 2)
+            .attr("x", width / 2)
             .attr("y", 22)
             .attr("text-anchor", "middle")
             .attr("fill", "#1a1a1a")
@@ -71,7 +67,7 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
             .attr("font-weight", "700");
 
         const g = svg.append("g")
-            .attr("transform", `translate(${tmMargin.left},${tmMargin.top})`);
+            .attr("transform", `translate(${margin.left},${margin.top})`);
 
         const emptyText = container.append("p")
             .attr("class", "cp-empty-msg")
@@ -186,7 +182,7 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
                 .sort((a, b) => b.value - a.value);
 
             d3.treemap()
-                .size([tmInnerWidth, tmInnerHeight])
+                .size([innerWidth, innerHeight])
                 .paddingInner(3)
                 .round(true)(root);
 

@@ -4,7 +4,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     align-items: stretch;
-    width: 100%;
+    width: 85%;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* Place existing section elements directly into the 2x2 grid */
@@ -30,7 +32,6 @@
 
 .responsive-svg-container > svg {
     width: 100%;
-    max-height: 320px;
     height: auto;
 }
 
@@ -298,29 +299,6 @@
     filter: brightness(1.12);
 }
 
-.year-select {
-    background-color: #ffffff;
-    color: #2a2a2a;
-    border: 1px solid #ced4da;
-    border-radius: 6px;
-    padding: 0.38em 0.8em;
-    font-size: 0.95em;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.year-select:hover {
-    border-color: #adb5bd;
-    background-color: #f8f9fa;
-}
-
-.year-select:focus {
-    outline: none;
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
-}
-
 .bar-value-label {
     pointer-events: none;
     user-select: none;
@@ -366,26 +344,28 @@
     color: #4e79a7;
 }
 
-/* Counterparty controls & layout */
-.cp-controls {
-    justify-content: flex-start;
-    gap: 8px 12px;
-}
-
-.cp-select {
+/* Shared chart select */
+.chart-select {
     background-color: #ffffff;
     color: #2a2a2a;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 12.5px;
+    padding: 0.38em 0.8em;
+    font-size: 0.95em;
     font-weight: 500;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.cp-select:hover {
-    background-color: #f8f9fa;
+.chart-select:hover {
     border-color: #adb5bd;
+    background-color: #f8f9fa;
+}
+
+.chart-select:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
 }
 
 .cp-empty-msg {
@@ -397,39 +377,38 @@
 /* Age and gender breakdown panel */
 .ag-layout {
     display: grid;
-    grid-template-columns: 1.75fr 1fr;
-    gap: 10px;
+    grid-template-columns: 4fr 1fr;
+    gap: 6px;
     align-items: center;
 }
 
 .ag-bar-panel > svg {
     width: 100%;
-    max-height: 290px;
     height: auto;
 }
 
 .ag-side-panel {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     align-items: center;
 }
 
 .ag-kpi-card {
     width: 100%;
-    max-width: 210px;
+    max-width: 150px;
     background-color: #f8f9fa;
     border: 1px solid #e9ecef;
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 6px 8px;
     text-align: center;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
 }
 
 .ag-kpi-label {
-    font-size: 11px;
+    font-size: 9px;
     font-weight: 600;
     color: #6c757d;
     text-transform: uppercase;
@@ -437,14 +416,14 @@
 }
 
 .ag-kpi-value {
-    font-size: 22px;
+    font-size: 16px;
     font-weight: 700;
     color: #1f77b4;
     line-height: 1.2;
 }
 
 .ag-kpi-sub {
-    font-size: 11px;
+    font-size: 9px;
     color: #6c757d;
 }
 

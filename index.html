@@ -52,32 +52,26 @@
                     <div class="chart-controls">
                         <div class="control-group">
                             <span class="control-label">Baseline Year:</span>
-                            <select id="diverging-start-year" class="year-select"></select>
+                            <select id="diverging-start-year" class="chart-select"></select>
                         </div>
                         <div class="control-group">
                             <span class="control-label">Comparison Year:</span>
-                            <select id="diverging-end-year" class="year-select"></select>
+                            <select id="diverging-end-year" class="chart-select"></select>
                         </div>
                     </div>
                 </div>
 
                 <!-- Q3: Crash counterparty treemap section -->
-                <section id="counterparty-section" class="grid-section-slot">
                     <div id="counterparty-bar-chart" class="responsive-svg-container">
-                        <div class="viz-mode-bar">
-                            <span class="viz-mode-badge" id="cp-mode-badge">Road User: Pedal cyclist</span>
-                            <button type="button" class="viz-details-btn" id="cp-details-btn">Details</button>
-                        </div>
-
-                        <div class="chart-controls cp-controls" id="cp-filter-controls">
+                        <div class="chart-controls" id="cp-filter-controls">
                             <div class="control-group">
                                 <label class="control-label" for="cp-year-select">Year:</label>
-                                <select id="cp-year-select" class="cp-select"></select>
+                                <select id="cp-year-select" class="chart-select"></select>
                             </div>
 
                             <div class="control-group">
                                 <label class="control-label" for="cp-road-user-select">Road User:</label>
-                                <select id="cp-road-user-select" class="cp-select"></select>
+                                <select id="cp-road-user-select" class="chart-select"></select>
                             </div>
 
                             <div class="control-group">
@@ -85,25 +79,23 @@
                             </div>
                         </div>
                     </div>
-                </section>
 
                 <!-- Q4: Age and gender breakdown section -->
-                <section id="age-section" class="grid-section-slot">
                     <div id="age-dashboard" class="responsive-svg-container">
-                        <div class="chart-controls cp-controls">
+                        <div class="chart-controls">
                             <div class="control-group">
                                 <label class="control-label" for="ag-year-select">Year:</label>
-                                <select id="ag-year-select" class="cp-select"></select>
+                                <select id="ag-year-select" class="chart-select"></select>
                             </div>
 
                             <div class="control-group">
                                 <label class="control-label" for="ag-road-user-select">Road User:</label>
-                                <select id="ag-road-user-select" class="cp-select"></select>
+                                <select id="ag-road-user-select" class="chart-select"></select>
                             </div>
 
                             <div class="control-group">
                                 <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
-                                <select id="ag-counterparty-select" class="cp-select"></select>
+                                <select id="ag-counterparty-select" class="chart-select"></select>
                             </div>
 
                             <div class="control-group">
@@ -127,7 +119,6 @@
                             </div>
                         </div>
                     </div>
-                </section>
             </div>
         </main>
 
