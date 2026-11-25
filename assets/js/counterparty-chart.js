@@ -1,9 +1,8 @@
 const { width: tmWidth, height: tmHeight, margin: tmMargin } = window.CHART_LAYOUT.treemap;
 const tmInnerWidth = tmWidth - tmMargin.left - tmMargin.right;
 const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
-(() => {
-    // Treemap dimensions and margins
 
+(() => {
     // Color scale for crash counterparty categories
     const PALETTE = [
         "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f",
@@ -12,7 +11,7 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
 
     // Load crash details dataset and initialize treemap
     d3.csv("data/crash_details.csv", d => ({
-        year: +d.Year,
+        year: d.Year !== undefined && d.Year !== "" ? +d.Year : null,
         ageGroup: d.Age_Group,
         roadUser: d["Road user"],
         counterparty: d.counterparty_classify,
@@ -26,9 +25,9 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
     });
 
     function initCounterpartyTreemap(rawData) {
-        const years = Array.from(new Set(rawData.map(d => d.year))).sort(d3.ascending);
-        const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser))).sort(d3.ascending);
-        const counterparties = Array.from(new Set(rawData.map(d => d.counterparty))).sort(d3.ascending);
+        const years = Array.from(new Set(rawData.map(d => d.year).filter(y => y !== null))).sort(d3.ascending);
+        const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser).filter(Boolean))).sort(d3.ascending);
+        const counterparties = Array.from(new Set(rawData.map(d => d.counterparty).filter(Boolean))).sort(d3.ascending);
 
         // Default road user is Pedal cyclist unless Details expands to All Road Users
         const defaultRoadUser = roadUsers.includes(DEFAULT_ROAD_USER) ? DEFAULT_ROAD_USER : "All";
@@ -83,7 +82,7 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
 
         // Populate Year and Road User filter controls
         const yearSelect = d3.select("#cp-year-select").html("");
-        yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
+        yearSelect.append("option").attr("value", "All").text("All Years (2011\u20132021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
 
         const ruSelect = d3.select("#cp-road-user-select").html("");
@@ -141,6 +140,12 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
             renderTreemap();
         });
 
+        function formatCategoryLabel(name, boxW) {
+            const maxChars = boxW < 135 ? 10 : 25;
+            if (name.length <= maxChars) return name;
+            return `${name.slice(0, maxChars).trimEnd()}\u2026`;
+        }
+
         // Aggregate filtered records and render treemap tiles
         function renderTreemap() {
             const filtered = rawData.filter(d =>
@@ -148,7 +153,7 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
                 (state.roadUser === "All" || d.roadUser === state.roadUser)
             );
 
-            const yearLabel = state.year === "All" ? "2011–2021" : state.year;
+            const yearLabel = state.year === "All" ? "2011\u20132021" : state.year;
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
 
             titleText.text(`Hospitalisations by Crash Counterparty (${ruLabel}, ${yearLabel})`);
@@ -235,7 +240,7 @@ const tmInnerHeight = tmHeight - tmMargin.top - tmMargin.bottom;
                     .attr("font-size", "12px")
                     .attr("font-weight", "700")
                     .attr("pointer-events", "none")
-                    .text(boxW < 135 ? `${share}%` : d.data.name.length > 26 ? `${d.data.name.slice(0, 25)}…` : d.data.name);
+                    .text(formatCategoryLabel(d.data.name, boxW));
 
                 if (boxH >= 48) {
                     cellG.append("text")
