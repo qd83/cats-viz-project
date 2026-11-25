@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     // Load crash details dataset and initialize age-gender chart
     d3.csv("data/crash_details.csv", d => ({
         year: +d.Year,
@@ -195,8 +195,8 @@
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
             const cpLabel = state.counterparty === "All" ? "All Counterparties" : state.counterparty;
 
-            const defaultContext = `${ruLabel} • ${cpLabel} (${yearLabel})`;
-            // subtitleText.text(`${ruLabel} • ${cpLabel} (${yearLabel})`);
+            const defaultContext = `${ruLabel} â€¢ ${cpLabel} (${yearLabel})`;
+            // subtitleText.text(`${ruLabel} â€¢ ${cpLabel} (${yearLabel})`);
 
             const byAge = AGE_ORDER.map(ageGroup => {
                 const rows = filtered.filter(d => d.ageGroup === ageGroup);
