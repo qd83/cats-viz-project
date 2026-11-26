@@ -21,8 +21,6 @@ const drawDivergingChart = data => {
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
     const allYears = Array.from(new Set(data.map(d => d.year))).sort((a, b) => a - b);
-    const minAvailableYear = allYears[0];
-    const maxAvailableYear = allYears[allYears.length - 1];
 
     let startYear = 2019; // default 2019
     let endYear = 2020;   // default 2020

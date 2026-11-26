@@ -1,37 +1,50 @@
-/* Side-by-side 2-column grid layout */
+﻿/* 2x2 single-page grid layout for Q1-Q4 */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr; /* Equal width: left & right */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    align-items: start;
-    width: 100%;
+    align-items: stretch;
+    width: 85%;
+    margin-left: auto;
+    margin-right: auto;
 }
-/* Let each chart fill its grid column */
+
+/* Place existing section elements directly into the 2x2 grid */
+.grid-section-slot {
+    display: contents;
+}
+
+/* Let each chart fill its grid column cleanly */
 .responsive-svg-container {
     container-type: inline-size;
-    margin-right: auto;
-    margin-left: auto;
     width: 100%;
-    max-width: 900px;
+    max-width: none;
+    height: 100%;
     background-color: #ffffff;
     border: 1px solid #dddfe2;
     border-radius: 8px;
-    padding: clamp(8px, 1.8cqw, 15px);
+    padding: clamp(8px, 1.4cqw, 14px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
-/* chart controls toolbar */
+
+.responsive-svg-container > svg {
+    width: 100%;
+    height: auto;
+}
+
+/* Chart controls toolbar */
 .chart-controls {
     font-size: clamp(10px, 0.45rem + 0.65cqw, 13px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    /* gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 10px; */
-    gap: 0.5em;
-    margin-bottom: 0.75em;
-    padding-bottom: 0.65em;
+    gap: 0.45em;
+    margin-bottom: 0.6em;
+    padding-bottom: 0.55em;
     border-bottom: 1px solid #eef0f3;
 }
 
@@ -39,7 +52,6 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    /* gap: 6px; */
     gap: 0.45em;
 }
 
@@ -59,19 +71,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* gap: 10px; */
     gap: 0.7em;
     background-color: #ffffff;
     color: #2a2a2a;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    /* padding: 6px 12px;
-    font-size: 13px; */
     padding: 0.42em 0.85em;
     font-size: 0.95em;
     font-weight: 500;
     cursor: pointer;
-    /* min-width: 150px; */
     min-width: min(195px, 35cqw);
     transition: all 0.2s ease;
 }
@@ -82,9 +90,8 @@
 }
 
 .dropdown-arrow {
-    /* font-size: 10px; */
     font-size: 0.8em;
-    color:#9b9b9b;
+    color: #9b9b9b;
     transition: transform 0.2s ease;
 }
 
@@ -95,7 +102,7 @@
 .dropdown-menu {
     display: none;
     position: absolute;
-    top: calc(100% + 4px); /* distance dropdown button and dropdown menu */
+    top: calc(100% + 4px);
     background-color: #ffffff;
     border: 1px solid #ced4da;
     border-radius: 8px;
@@ -114,7 +121,6 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-
     padding: 4px 8px 10px 8px;
     border-bottom: 1px solid #eef0f3;
     font-size: 12px;
@@ -190,8 +196,6 @@
     color: #333333;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    /* padding: 6px 12px;
-    font-size: 12px; */
     padding: 0.42em 0.8em;
     font-size: 0.9em;
     font-weight: 500;
@@ -205,8 +209,6 @@
 }
 
 .zoom-button.icon-button {
-    /* padding: 6px 10px;
-    font-size: 14px; */
     padding: 0.42em 0.65em;
     font-size: 1.05em;
     font-weight: 700;
@@ -247,7 +249,7 @@
 
 .x-axis .tick text,
 .y-axis .tick text {
-    font-size: 13px; /* Increased from D3 default 10px */
+    font-size: 13px;
     fill: #374151;
     font-weight: 500;
 }
@@ -297,13 +299,57 @@
     filter: brightness(1.12);
 }
 
-.year-select {
+.bar-value-label {
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Mode bar and Details button for treemap */
+.viz-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+}
+
+.viz-mode-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2a2a2a;
+}
+
+.viz-details-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #4e79a7;
+    border: 1px solid #4e79a7;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.viz-details-btn:hover {
+    background-color: #3c6088;
+}
+
+.viz-details-btn.is-open {
+    background-color: #ffffff;
+    color: #4e79a7;
+}
+
+/* Shared chart select */
+.chart-select {
     background-color: #ffffff;
     color: #2a2a2a;
     border: 1px solid #ced4da;
     border-radius: 6px;
-    /* padding: 5px 12px;
-    font-size: 13px; */
     padding: 0.38em 0.8em;
     font-size: 0.95em;
     font-weight: 500;
@@ -311,56 +357,58 @@
     transition: all 0.2s ease;
 }
 
-.year-select:hover {
+.chart-select:hover {
     border-color: #adb5bd;
     background-color: #f8f9fa;
 }
 
-.year-select:focus {
+.chart-select:focus {
     outline: none;
     border-color: #0d6efd;
     box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.2);
 }
 
-.bar-value-label {
-    pointer-events: none;
-    user-select: none;
+.cp-empty-msg {
+    font-size: 13px;
+    fill: #6c757d;
+    color: #6c757d;
 }
-/* Age, gender & severity panel (Q4) */
+
+/* Age and gender breakdown panel */
 .ag-layout {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 16px;
+    grid-template-columns: 4fr 1fr;
+    gap: 6px;
     align-items: center;
+}
+
+.ag-bar-panel > svg {
+    width: 100%;
+    height: auto;
 }
 
 .ag-side-panel {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 6px;
     align-items: center;
-}
-
-.ag-donut-box {
-    width: 100%;
-    max-width: 260px;
 }
 
 .ag-kpi-card {
     width: 100%;
-    max-width: 240px;
+    max-width: 150px;
     background-color: #f8f9fa;
     border: 1px solid #e9ecef;
     border-radius: 8px;
-    padding: 14px 16px;
+    padding: 6px 8px;
     text-align: center;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 1px;
 }
 
 .ag-kpi-label {
-    font-size: 12px;
+    font-size: 9px;
     font-weight: 600;
     color: #6c757d;
     text-transform: uppercase;
@@ -368,14 +416,14 @@
 }
 
 .ag-kpi-value {
-    font-size: 28px;
+    font-size: 16px;
     font-weight: 700;
     color: #1f77b4;
     line-height: 1.2;
 }
 
 .ag-kpi-sub {
-    font-size: 11.5px;
+    font-size: 9px;
     color: #6c757d;
 }
 
@@ -384,7 +432,8 @@
     cursor: pointer;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
+    .dashboard-grid,
     .ag-layout {
         grid-template-columns: 1fr;
     }

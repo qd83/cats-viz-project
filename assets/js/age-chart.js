@@ -1,16 +1,5 @@
 (() => {
-    const agMargin = { top: 40, right: 24, bottom: 55, left: 68 };
-    const agWidth = 560;
-    const agHeight = 400;
-    const agInnerWidth = agWidth - agMargin.left - agMargin.right;
-    const agInnerHeight = agHeight - agMargin.top - agMargin.bottom;
-
-    const donutSize = 240;
-    const donutRadius = 82;
-    const donutInnerRadius = 50;
-
-    const AGE_ORDER = ["0-7", "8-16", "17-25", "26-39", "40-64", "65-74", "75+"];
-
+    // Load crash details dataset and initialize age-gender chart
     d3.csv("data/crash_details.csv", d => ({
         year: +d.Year,
         ageGroup: d.Age_Group,
@@ -20,43 +9,110 @@
         injuries: +d.Injury_Count,
         bedDays: +d.Total_bed_days
     })).then(data => {
-        initAgeChart(data);
+        const cleanData = data.filter(
+            d =>
+                AGE_ORDER.includes(d.ageGroup) &&
+                SEX_KEYS.includes(d.sex) &&
+                d.counterparty
+        );
+        initAgeChart(cleanData);
     });
 
     function initAgeChart(rawData) {
+        const years = Array.from(new Set(rawData.map(d => d.year))).sort(d3.ascending);
+        const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser))).sort(d3.ascending);
+        const counterparties = Array.from(new Set(rawData.map(d => d.counterparty))).sort(d3.ascending);
+
+        // Active filter state (no age group filter)
+        const state = {
+            year: "All",
+            roadUser: "All",
+            counterparty: "All"
+        };
+
         const sexColor = d3.scaleOrdinal()
-            .domain(["Male", "Female"])
+            .domain(SEX_KEYS)
             .range(["#4e79a7", "#e15759"]);
 
-        // 1. Vertical Bar Chart setup
-        const svg = d3.select("#age-bar-chart")
-            .append("svg")
-            .attr("viewBox", `0 0 ${agWidth} ${agHeight}`);
+        // Reuse shared tooltip container across charts
+        const tooltip = d3.select("body")
+            .selectAll(".chart-tooltip")
+            .data([null])
+            .join("div")
+            .attr("class", "chart-tooltip");
+
+        const moveTooltip = event => {
+            tooltip
+                .style("left", `${event.pageX + 12}px`)
+                .style("top", `${event.pageY - 24}px`);
+        };
+
+        // Initialize SVG canvas inside existing container
+        const container = d3.select("#age-bar-chart").html("");
+        const svg = container.append("svg")
+            .attr("viewBox", `0 0 ${width} ${height}`);
 
         const g = svg.append("g")
-            .attr("transform", `translate(${agMargin.left},${agMargin.top})`);
+            .attr("transform", `translate(${margin.left},${margin.top})`);
 
         g.append("text")
             .attr("class", "chart-title")
-            .attr("x", agInnerWidth / 2)
-            .attr("y", -16)
+            .attr("x", innerWidth / 2)
+            .attr("y", -30)
             .attr("text-anchor", "middle")
             .attr("fill", "#1a1a1a")
             .attr("font-size", "15px")
             .attr("font-weight", "700")
-            .text("Hospitalisations by Age Group (2011–2021)");
+            .text("Hospitalisations by Age & Gender");
+
+        // const subtitleText = g.append("text")
+        //     .attr("x", innerWidth / 2)
+        //     .attr("y", -30)
+        //     .attr("text-anchor", "middle")
+        //     .attr("fill", "#555555")
+        //     .attr("font-size", "12px")
+        //     .attr("font-weight", "500");
+
+        // Gender legend
+        const legendG = g.append("g")
+            .attr("transform", `translate(${innerWidth / 2 - 75}, -18)`);
+
+        SEX_KEYS.forEach((sex, i) => {
+            const item = legendG.append("g")
+                .attr("transform", `translate(${i * 85}, 0)`);
+            item.append("rect")
+                .attr("width", 11)
+                .attr("height", 11)
+                .attr("rx", 2)
+                .attr("fill", sexColor(sex));
+            item.append("text")
+                .attr("x", 16)
+                .attr("y", 9.5)
+                .attr("font-size", "12px")
+                .attr("font-weight", "600")
+                .attr("fill", "#333333")
+                .text(sex);
+        });
 
         const gridGroup = g.append("g").attr("class", "ag-grid");
         const xAxisGroup = g.append("g")
             .attr("class", "x-axis")
-            .attr("transform", `translate(0,${agInnerHeight})`);
+            .attr("transform", `translate(0,${innerHeight})`);
         const yAxisGroup = g.append("g").attr("class", "y-axis");
         const barsGroup = g.append("g").attr("class", "ag-bars");
 
+        const emptyText = g.append("text")
+            .attr("class", "cp-empty-msg")
+            .attr("x", innerWidth / 2)
+            .attr("y", innerHeight / 2)
+            .attr("text-anchor", "middle")
+            .style("display", "none")
+            .text("No hospitalisations match the selected filters.");
+
         g.append("text")
             .attr("class", "axis-label")
-            .attr("x", agInnerWidth / 2)
-            .attr("y", agInnerHeight + 42)
+            .attr("x", innerWidth / 2)
+            .attr("y", innerHeight + 42)
             .attr("text-anchor", "middle")
             .attr("fill", "#2a2a2a")
             .attr("font-size", "12.5px")
@@ -66,7 +122,7 @@
         g.append("text")
             .attr("class", "axis-label")
             .attr("transform", "rotate(-90)")
-            .attr("x", -agInnerHeight / 2)
+            .attr("x", -innerHeight / 2)
             .attr("y", -52)
             .attr("text-anchor", "middle")
             .attr("fill", "#2a2a2a")
@@ -74,132 +130,176 @@
             .attr("font-weight", "600")
             .text("Hospitalisations");
 
-        // 2. Gender Donut Chart setup
-        const donutSvg = d3.select("#gender-donut-chart")
-            .append("svg")
-            .attr("viewBox", `0 0 ${donutSize} ${donutSize + 36}`);
+        // Populate Year, Road User, and Counterparty filter controls
+        const yearSelect = d3.select("#ag-year-select").html("");
+        yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
+        years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
 
-        donutSvg.append("text")
-            .attr("x", donutSize / 2)
-            .attr("y", 18)
-            .attr("text-anchor", "middle")
-            .attr("fill", "#1a1a1a")
-            .attr("font-size", "13.5px")
-            .attr("font-weight", "700")
-            .text("Gender Breakdown");
+        const ruSelect = d3.select("#ag-road-user-select").html("");
+        ruSelect.append("option").attr("value", "All").text("All Road Users");
+        roadUsers.forEach(ru => ruSelect.append("option").attr("value", ru).text(ru));
 
-        const donutG = donutSvg.append("g")
-            .attr("transform", `translate(${donutSize / 2},${donutSize / 2 + 12})`);
+        const cpSelect = d3.select("#ag-counterparty-select").html("");
+        cpSelect.append("option").attr("value", "All").text("All Counterparties");
+        counterparties.forEach(cp => cpSelect.append("option").attr("value", cp).text(cp));
 
-        const slicesGroup = donutG.append("g").attr("class", "ag-donut-slices");
-        const donutCenterTotal = donutG.append("text")
-            .attr("text-anchor", "middle")
-            .attr("y", -2)
-            .attr("font-size", "15px")
-            .attr("font-weight", "700")
-            .attr("fill", "#1a1a1a");
-        donutG.append("text")
-            .attr("text-anchor", "middle")
-            .attr("y", 14)
-            .attr("font-size", "10.5px")
-            .attr("fill", "#6c757d")
-            .text("Total Cases");
+        yearSelect.on("change", function () {
+            state.year = this.value === "All" ? "All" : +this.value;
+            updateChart();
+        });
 
-        const legendGroup = donutSvg.append("g")
-            .attr("transform", `translate(${donutSize / 2 - 75},${donutSize + 14})`);
+        ruSelect.on("change", function () {
+            state.roadUser = this.value;
+            updateChart();
+        });
 
-        const pie = d3.pie().value(d => d.total).sort(null);
-        const arc = d3.arc().innerRadius(donutInnerRadius).outerRadius(donutRadius);
+        cpSelect.on("change", function () {
+            state.counterparty = this.value;
+            updateChart();
+        });
 
-        function renderAll(subset, contextLabel) {
-            const aggregated = Array.from(
-                d3.rollup(subset, v => d3.sum(v, d => d.injuries), d => d.ageGroup),
-                ([ageGroup, total]) => ({ ageGroup, total })
-            ).sort((a, b) => AGE_ORDER.indexOf(a.ageGroup) - AGE_ORDER.indexOf(b.ageGroup));
+        // Reset all filters to default full dataset
+        d3.select("#ag-reset-button").on("click", () => {
+            state.year = "All";
+            state.roadUser = "All";
+            state.counterparty = "All";
+
+            yearSelect.property("value", "All");
+            ruSelect.property("value", "All");
+            cpSelect.property("value", "All");
+
+            updateChart();
+        });
+
+        // Update KPI cards for active or hovered age cohort
+        function updateKPIs(subset, contextLabel) {
+            const totalInjuries = d3.sum(subset, d => d.injuries);
+            const totalBedDays = d3.sum(subset, d => d.bedDays);
+            const avgBedDays = totalInjuries > 0 ? (totalBedDays / totalInjuries).toFixed(2) : "--";
+
+            d3.select("#ag-total-cases").text(totalInjuries.toLocaleString());
+            d3.select("#ag-total-context").text(contextLabel);
+            d3.select("#ag-avg-bed-days").text(avgBedDays === "--" ? "--" : `${avgBedDays} days`);
+            d3.select("#ag-kpi-context").text(contextLabel);
+        }
+
+        // Filter records, compute stacked gender series, and render bars
+        function updateChart() {
+            const filtered = rawData.filter(d =>
+                (state.year === "All" || d.year === state.year) &&
+                (state.roadUser === "All" || d.roadUser === state.roadUser) &&
+                (state.counterparty === "All" || d.counterparty === state.counterparty)
+            );
+
+            const yearLabel = state.year === "All" ? "2011–2021" : state.year;
+            const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
+            const cpLabel = state.counterparty === "All" ? "All Counterparties" : state.counterparty;
+
+            const defaultContext = `${ruLabel} â€¢ ${cpLabel} (${yearLabel})`;
+            // subtitleText.text(`${ruLabel} â€¢ ${cpLabel} (${yearLabel})`);
+
+            const byAge = AGE_ORDER.map(ageGroup => {
+                const rows = filtered.filter(d => d.ageGroup === ageGroup);
+                const male = d3.sum(rows.filter(d => d.sex === "Male"), d => d.injuries);
+                const female = d3.sum(rows.filter(d => d.sex === "Female"), d => d.injuries);
+                const total = male + female;
+                const bedDays = d3.sum(rows, d => d.bedDays);
+                return {
+                    ageGroup,
+                    Male: male,
+                    Female: female,
+                    total,
+                    avgBedDays: total > 0 ? bedDays / total : 0
+                };
+            });
+
+            const maxTotal = d3.max(byAge, d => d.total) || 0;
+            emptyText.style("display", maxTotal > 0 ? "none" : "block");
+
+            const stackedSeries = d3.stack().keys(SEX_KEYS)(byAge);
 
             const xScale = d3.scaleBand()
-                .domain(aggregated.map(d => d.ageGroup))
-                .range([0, agInnerWidth])
+                .domain(AGE_ORDER)
+                .range([0, innerWidth])
                 .padding(0.25);
 
             const yScale = d3.scaleLinear()
-                .domain([0, d3.max(aggregated, d => d.total) || 1])
+                .domain([0, maxTotal || 1])
                 .nice()
-                .range([agInnerHeight, 0]);
+                .range([innerHeight, 0]);
 
-            gridGroup
-                .call(d3.axisLeft(yScale).ticks(6).tickSize(-agInnerWidth).tickFormat(""))
+            const t = svg.transition().duration(450).ease(d3.easeCubicOut);
+
+            gridGroup.transition(t)
+                .call(d3.axisLeft(yScale).ticks(6).tickSize(-innerWidth).tickFormat(""))
                 .call(sel => sel.select(".domain").remove())
                 .selectAll("line")
                 .attr("stroke", "#e9ecef")
                 .attr("stroke-dasharray", "3,3");
 
-            xAxisGroup.call(d3.axisBottom(xScale));
-            yAxisGroup.call(d3.axisLeft(yScale).ticks(6).tickFormat(d3.format(",")));
+            xAxisGroup.transition(t).call(d3.axisBottom(xScale));
+            yAxisGroup.transition(t).call(d3.axisLeft(yScale).ticks(6).tickFormat(d3.format(",")));
 
-            barsGroup.selectAll(".ag-bar")
-                .data(aggregated, d => d.ageGroup)
-                .join("rect")
-                .attr("class", "ag-bar")
-                .attr("x", d => xScale(d.ageGroup))
-                .attr("y", d => yScale(d.total))
-                .attr("width", xScale.bandwidth())
-                .attr("height", d => agInnerHeight - yScale(d.total))
-                .attr("fill", "#4e79a7")
-                .attr("rx", 3);
-
-            updateSidePanel(subset, contextLabel);
-        }
-
-        function updateSidePanel(subset, contextLabel) {
-            const totalInjuries = d3.sum(subset, d => d.injuries);
-            const totalBedDays = d3.sum(subset, d => d.bedDays);
-            const avgBedDays = totalInjuries > 0 ? (totalBedDays / totalInjuries).toFixed(2) : "--";
-
-            d3.select("#ag-avg-bed-days").text(avgBedDays === "--" ? "--" : `${avgBedDays} days`);
-            d3.select("#ag-kpi-context").text(contextLabel);
-
-            donutCenterTotal.text(totalInjuries.toLocaleString());
-
-            const sexData = Array.from(
-                d3.rollup(subset, v => d3.sum(v, d => d.injuries), d => d.sex),
-                ([sex, total]) => ({
-                    sex,
-                    total,
-                    share: totalInjuries > 0 ? (total / totalInjuries) * 100 : 0
-                })
-            ).filter(d => d.total > 0);
-
-            slicesGroup.selectAll("path")
-                .data(pie(sexData), d => d.data.sex)
-                .join("path")
-                .attr("d", arc)
-                .attr("fill", d => sexColor(d.data.sex))
-                .attr("stroke", "#ffffff")
-                .attr("stroke-width", 2);
-
-            legendGroup.selectAll(".ag-legend-item")
-                .data(sexData, d => d.sex)
+            const layers = barsGroup.selectAll(".ag-layer")
+                .data(stackedSeries, d => d.key)
                 .join("g")
-                .attr("class", "ag-legend-item")
-                .attr("transform", (d, i) => `translate(${i * 85}, 0)`)
-                .each(function (d) {
-                    const item = d3.select(this);
-                    item.selectAll("*").remove();
-                    item.append("rect")
-                        .attr("width", 10)
-                        .attr("height", 10)
-                        .attr("rx", 2)
-                        .attr("fill", sexColor(d.sex));
-                    item.append("text")
-                        .attr("x", 14)
-                        .attr("y", 9)
-                        .attr("font-size", "11px")
-                        .attr("fill", "#333333")
-                        .text(`${d.sex}: ${d.share.toFixed(0)}%`);
+                .attr("class", "ag-layer")
+                .attr("fill", d => sexColor(d.key));
+
+            layers.selectAll("rect")
+                .data(d => d.map(seg => ({ ...seg, sex: d.key })), d => d.data.ageGroup)
+                .join(
+                    enter => enter.append("rect")
+                        .attr("class", "ag-bar")
+                        .attr("x", d => xScale(d.data.ageGroup))
+                        .attr("width", xScale.bandwidth())
+                        .attr("y", innerHeight)
+                        .attr("height", 0)
+                        .call(sel => sel.transition(t)
+                            .attr("y", d => yScale(d[1]))
+                            .attr("height", d => Math.max(0, yScale(d[0]) - yScale(d[1])))),
+                    update => update
+                        .call(sel => sel.transition(t)
+                            .attr("x", d => xScale(d.data.ageGroup))
+                            .attr("width", xScale.bandwidth())
+                            .attr("y", d => yScale(d[1]))
+                            .attr("height", d => Math.max(0, yScale(d[0]) - yScale(d[1])))),
+                    exit => exit.remove()
+                )
+                .on("mouseenter", (event, d) => {
+                    const hoveredAge = d.data.ageGroup;
+                    barsGroup.selectAll(".ag-bar")
+                        .style("opacity", b => (b.data.ageGroup === hoveredAge ? 1 : 0.3));
+
+                    const ageSubset = filtered.filter(r => r.ageGroup === hoveredAge);
+                    updateKPIs(ageSubset, `Age ${hoveredAge} • ${defaultContext}`);
+
+                    const malePct = d.data.total > 0 ? ((d.data.Male / d.data.total) * 100).toFixed(1) : "0.0";
+                    const femalePct = d.data.total > 0 ? ((d.data.Female / d.data.total) * 100).toFixed(1) : "0.0";
+
+                    tooltip
+                        .style("opacity", 1)
+                        .html(
+                            `<strong>Age Group: ${hoveredAge}</strong> (${yearLabel})<br>` +
+                            `Road User: ${ruLabel}<br>` +
+                            `Counterparty: ${cpLabel}<br>` +
+                            `Total Cases: ${d.data.total.toLocaleString()}<br>` +
+                            `Male: ${d.data.Male.toLocaleString()} (${malePct}%)<br>` +
+                            `Female: ${d.data.Female.toLocaleString()} (${femalePct}%)<br>` +
+                            `Avg Bed Days: ${d.data.avgBedDays.toFixed(2)} days`
+                        );
+                    moveTooltip(event);
+                })
+                .on("mousemove", moveTooltip)
+                .on("mouseleave", () => {
+                    barsGroup.selectAll(".ag-bar").style("opacity", 1);
+                    tooltip.style("opacity", 0);
+                    updateKPIs(filtered, defaultContext);
                 });
+
+            updateKPIs(filtered, defaultContext);
         }
 
-        renderAll(rawData, "All selected cohorts");
+        updateChart();
     }
 })();

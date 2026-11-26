@@ -1,70 +1,43 @@
 (() => {
-    const cpMargin = { top: 45, right: 110, bottom: 50, left: 225 };
-    const cpWidth = 860;
-    const cpHeight = 460;
-    const cpInnerWidth = cpWidth - cpMargin.left - cpMargin.right;
-    const cpInnerHeight = cpHeight - cpMargin.top - cpMargin.bottom;
+    // Color scale for crash counterparty categories
+    const PALETTE = [
+        "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f",
+        "#edc948", "#b07aa1", "#ff9da7", "#9c755f"
+    ];
 
-    const AGE_ORDER = ["0-7", "8-16", "17-25", "26-39", "40-64", "65-74", "75+"];
-
+    // Load crash details dataset and initialize treemap
     d3.csv("data/crash_details.csv", d => ({
-        year: +d.Year,
+        year: d.Year !== undefined && d.Year !== "" ? +d.Year : null,
         ageGroup: d.Age_Group,
-        sex: d.Sex,
         roadUser: d["Road user"],
         counterparty: d.counterparty_classify,
         injuries: +d.Injury_Count,
         bedDays: +d.Total_bed_days
     })).then(data => {
-        initCounterpartyChart(data);
+        const cleanData = data.filter(
+            d => d.counterparty && !isNaN(d.injuries) && d.injuries >= 0
+        );
+        initCounterpartyTreemap(cleanData);
     });
 
-    function initCounterpartyChart(rawData) {
-        const years = Array.from(new Set(rawData.map(d => d.year))).sort(d3.ascending);
-        const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser))).sort(d3.ascending);
-        const counterparties = Array.from(new Set(rawData.map(d => d.counterparty))).sort(d3.ascending);
-        const ageGroups = Array.from(new Set(rawData.map(d => d.ageGroup)))
-            .sort((a, b) => AGE_ORDER.indexOf(a) - AGE_ORDER.indexOf(b));
+    function initCounterpartyTreemap(rawData) {
+        const years = Array.from(new Set(rawData.map(d => d.year).filter(y => y !== null))).sort(d3.ascending);
+        const roadUsers = Array.from(new Set(rawData.map(d => d.roadUser).filter(Boolean))).sort(d3.ascending);
+        const counterparties = Array.from(new Set(rawData.map(d => d.counterparty).filter(Boolean))).sort(d3.ascending);
 
+        // Default road user is Pedal cyclist unless Details expands to All Road Users
+        const defaultRoadUser = roadUsers.includes(DEFAULT_ROAD_USER) ? DEFAULT_ROAD_USER : "All";
+
+        // Active filter state (no age group filter)
         const state = {
             year: "All",
-            roadUsers: new Set(roadUsers),
-            counterparties: new Set(counterparties),
-            ageGroups: new Set(ageGroups)
+            roadUser: defaultRoadUser,
+            detailsOpen: false
         };
 
-        const colorScale = d3.scaleOrdinal()
-            .domain(counterparties)
-            .range([
-                "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f",
-                "#edc948", "#b07aa1", "#ff9da7", "#9c755f"
-            ]);
+        const colorScale = d3.scaleOrdinal().domain(counterparties).range(PALETTE);
 
-        const svg = d3.select("#counterparty-bar-chart")
-            .append("svg")
-            .attr("viewBox", `0 0 ${cpWidth} ${cpHeight}`);
-
-        const g = svg.append("g")
-            .attr("transform", `translate(${cpMargin.left},${cpMargin.top})`);
-
-        const titleText = g.append("text")
-            .attr("class", "chart-title")
-            .attr("x", cpInnerWidth / 2)
-            .attr("y", -18)
-            .attr("text-anchor", "middle")
-            .attr("fill", "#1a1a1a")
-            .attr("font-size", "16px")
-            .attr("font-weight", "700");
-
-        const gridGroup = g.append("g").attr("class", "cp-grid");
-        const xAxisGroup = g.append("g")
-            .attr("class", "x-axis")
-            .attr("transform", `translate(0,${cpInnerHeight})`);
-        const yAxisGroup = g.append("g").attr("class", "y-axis");
-        const barsGroup = g.append("g").attr("class", "cp-bars");
-        const labelsGroup = g.append("g").attr("class", "cp-labels");
-
-        // Reuse shared tooltip container from visualization.css
+        // Reuse shared tooltip container across charts
         const tooltip = d3.select("body")
             .selectAll(".chart-tooltip")
             .data([null])
@@ -77,234 +50,208 @@
                 .style("top", `${event.pageY - 24}px`);
         };
 
-        const emptyText = g.append("text")
-            .attr("class", "cp-empty-msg")
-            .attr("x", cpInnerWidth / 2)
-            .attr("y", cpInnerHeight / 2)
+        // Initialize SVG canvas inside existing container
+        const container = d3.select("#counterparty-bar-chart");
+        container.selectAll("svg, .cp-empty-msg").remove();
+
+        const svg = container.append("svg")
+            .attr("viewBox", `0 0 ${width} ${height}`);
+
+        const titleText = svg.append("text")
+            .attr("class", "chart-title")
+            .attr("x", width / 2)
+            .attr("y", 22)
             .attr("text-anchor", "middle")
+            .attr("fill", "#1a1a1a")
+            .attr("font-size", "15.5px")
+            .attr("font-weight", "700");
+
+        const g = svg.append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        const emptyText = container.append("p")
+            .attr("class", "cp-empty-msg")
             .style("display", "none")
+            .style("text-align", "center")
+            .style("margin", "8px 0 0")
             .text("No hospitalisations match the selected filters.");
 
-        g.append("text")
-            .attr("class", "axis-label")
-            .attr("x", cpInnerWidth / 2)
-            .attr("y", cpInnerHeight + 42)
-            .attr("text-anchor", "middle")
-            .attr("fill", "#2a2a2a")
-            .attr("font-size", "13px")
-            .attr("font-weight", "600")
-            .text("Number of Hospitalisations");
-
-        const yearSelect = d3.select("#cp-year-select");
-        yearSelect.append("option").attr("value", "All").text("All Years (2011–2021)");
+        // Populate Year and Road User filter controls
+        const yearSelect = d3.select("#cp-year-select").html("");
+        yearSelect.append("option").attr("value", "All").text("All Years (2011\u20132021)");
         years.forEach(y => yearSelect.append("option").attr("value", y).text(y));
-        yearSelect.on("change", function () {
-            state.year = this.value === "All" ? "All" : +this.value;
-            updateChart();
-        });
 
-        // Reusable setup for checkbox dropdown filters
-        function setupCheckboxDropdown({ dropdownId, toggleId, menuId, listId, textId, allBtnId, noneBtnId, items, selectedSet, labelAll, labelShort, useSwatch = false }) {
-            const list = d3.select(`#${listId}`).html("");
-            const dropdown = d3.select(`#${dropdownId}`);
-            const toggleBtn = d3.select(`#${toggleId}`);
+        const ruSelect = d3.select("#cp-road-user-select").html("");
+        ruSelect.append("option").attr("value", "All").text("All Road Users");
+        roadUsers.forEach(ru => ruSelect.append("option").attr("value", ru).text(ru));
 
-            const updateLabel = () => {
-                const count = selectedSet.size;
-                d3.select(`#${textId}`).text(
-                    count === items.length ? `${labelAll} (${count})` :
-                    count === 0 ? `No ${labelShort} (0)` : `${labelShort} (${count}/${items.length})`
-                );
-            };
+        const detailsBtn = d3.select("#cp-details-btn");
+        const modeBadge = d3.select("#cp-mode-badge");
 
-            items.forEach(item => {
-                const row = list.append("label").attr("class", "checkbox-item");
-                row.append("input")
-                    .attr("type", "checkbox")
-                    .property("checked", true)
-                    .on("change", function () {
-                        this.checked ? selectedSet.add(item) : selectedSet.delete(item);
-                        updateLabel();
-                        updateChart();
-                    });
-                if (useSwatch) {
-                    row.append("span")
-                        .attr("class", "color-swatch")
-                        .style("background-color", colorScale(item));
-                }
-                row.append("span").attr("class", "category-name").text(item);
-            });
-
-            const toggleAll = select => {
-                items.forEach(v => select ? selectedSet.add(v) : selectedSet.delete(v));
-                list.selectAll("input[type='checkbox']").property("checked", select);
-                updateLabel();
-                updateChart();
-            };
-
-            d3.select(`#${allBtnId}`).on("click", () => toggleAll(true));
-            d3.select(`#${noneBtnId}`).on("click", () => toggleAll(false));
-
-            toggleBtn.on("click", event => {
-                event.stopPropagation();
-                const isOpen = dropdown.classed("open");
-                d3.selectAll("#counterparty-section .multiselect-dropdown").classed("open", false);
-                dropdown.classed("open", !isOpen);
-                toggleBtn.attr("aria-expanded", !isOpen);
-            });
-
-            d3.select(`#${menuId}`).on("click", event => event.stopPropagation());
-            updateLabel();
+        // Sync select controls and badge with current state
+        function syncControls() {
+            yearSelect.property("value", state.year);
+            ruSelect.property("value", state.roadUser);
+            detailsBtn
+                .classed("is-open", state.detailsOpen)
+                .text(state.detailsOpen ? "Default View" : "Details");
+            modeBadge.text(
+                state.roadUser === "All"
+                    ? "Road User: All Road Users"
+                    : `Road User: ${state.roadUser}`
+            );
         }
 
-        setupCheckboxDropdown({
-            dropdownId: "cp-road-user-dropdown", toggleId: "cp-road-user-toggle",
-            menuId: "cp-road-user-menu", listId: "cp-road-user-list", textId: "cp-road-user-text",
-            allBtnId: "cp-road-user-all", noneBtnId: "cp-road-user-none",
-            items: roadUsers, selectedSet: state.roadUsers,
-            labelAll: "All Road Users", labelShort: "Road Users"
+        // Toggle between default Pedal cyclist view and All Road Users detail view
+        detailsBtn.on("click", () => {
+            if (!state.detailsOpen) {
+                state.detailsOpen = true;
+                state.roadUser = "All";
+            } else {
+                state.detailsOpen = false;
+                state.roadUser = defaultRoadUser;
+            }
+            syncControls();
+            renderTreemap();
         });
 
-        setupCheckboxDropdown({
-            dropdownId: "cp-counterparty-dropdown", toggleId: "cp-counterparty-toggle",
-            menuId: "cp-counterparty-menu", listId: "cp-counterparty-list", textId: "cp-counterparty-text",
-            allBtnId: "cp-counterparty-all", noneBtnId: "cp-counterparty-none",
-            items: counterparties, selectedSet: state.counterparties,
-            labelAll: "All Counterparties", labelShort: "Counterparties", useSwatch: true
+        yearSelect.on("change", function () {
+            state.year = this.value === "All" ? "All" : +this.value;
+            renderTreemap();
         });
 
-        setupCheckboxDropdown({
-            dropdownId: "cp-age-dropdown", toggleId: "cp-age-toggle",
-            menuId: "cp-age-menu", listId: "cp-age-list", textId: "cp-age-text",
-            allBtnId: "cp-age-all", noneBtnId: "cp-age-none",
-            items: ageGroups, selectedSet: state.ageGroups,
-            labelAll: "All Ages", labelShort: "Ages"
+        ruSelect.on("change", function () {
+            state.roadUser = this.value;
+            state.detailsOpen = this.value === "All";
+            syncControls();
+            renderTreemap();
         });
 
-        document.addEventListener("click", () => {
-            d3.selectAll("#counterparty-section .multiselect-dropdown").classed("open", false);
-            d3.selectAll("#counterparty-section .dropdown-toggle").attr("aria-expanded", "false");
-        });
-        // Reset all filters back to overall view
+        // Reset filters back to default Pedal cyclist and all years
         d3.select("#cp-reset-button").on("click", () => {
             state.year = "All";
-            yearSelect.property("value", "All");
-
-            roadUsers.forEach(v => state.roadUsers.add(v));
-            counterparties.forEach(v => state.counterparties.add(v));
-            ageGroups.forEach(v => state.ageGroups.add(v));
-
-            d3.selectAll("#counterparty-section input[type='checkbox']").property("checked", true);
-            d3.select("#cp-road-user-text").text(`All Road Users (${roadUsers.length})`);
-            d3.select("#cp-counterparty-text").text(`All Counterparties (${counterparties.length})`);
-            d3.select("#cp-age-text").text(`All Ages (${ageGroups.length})`);
-
-            updateChart();
+            state.roadUser = defaultRoadUser;
+            state.detailsOpen = false;
+            syncControls();
+            renderTreemap();
         });
 
-        function updateChart() {
+        function formatCategoryLabel(name, boxW) {
+            const maxChars = boxW < 135 ? 10 : 25;
+            if (name.length <= maxChars) return name;
+            return `${name.slice(0, maxChars).trimEnd()}\u2026`;
+        }
+
+        // Aggregate filtered records and render treemap tiles
+        function renderTreemap() {
             const filtered = rawData.filter(d =>
                 (state.year === "All" || d.year === state.year) &&
-                state.roadUsers.has(d.roadUser) &&
-                state.counterparties.has(d.counterparty) &&
-                state.ageGroups.has(d.ageGroup)
+                (state.roadUser === "All" || d.roadUser === state.roadUser)
             );
 
-            const grandTotal = d3.sum(filtered, d => d.injuries);
-            const aggregated = Array.from(
-                d3.rollup(filtered, v => d3.sum(v, d => d.injuries), d => d.counterparty),
-                ([counterparty, total]) => ({
-                    counterparty,
-                    total,
-                    share: grandTotal > 0 ? (total / grandTotal) * 100 : 0
-                })
-            ).sort((a, b) => d3.descending(a.total, b.total));
+            const yearLabel = state.year === "All" ? "2011\u20132021" : state.year;
+            const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
 
-            const yearLabel = state.year === "All" ? "2011–2021" : state.year;
-            titleText.text(`Hospitalisations by Crash Counterparty (${yearLabel})`);
+            titleText.text(`Hospitalisations by Crash Counterparty (${ruLabel}, ${yearLabel})`);
 
-            emptyText.style("display", aggregated.length > 0 ? "none" : "block");
+            const grouped = Array.from(
+                d3.rollup(
+                    filtered,
+                    v => ({
+                        injuries: d3.sum(v, d => d.injuries),
+                        bedDays: d3.sum(v, d => d.bedDays)
+                    }),
+                    d => d.counterparty
+                ),
+                ([name, stats]) => ({ name, ...stats })
+            )
+                .filter(d => d.injuries > 0)
+                .sort((a, b) => d3.descending(a.injuries, b.injuries));
 
-            const xScale = d3.scaleLinear()
-                .domain([0, d3.max(aggregated, d => d.total) || 1])
-                .nice()
-                .range([0, cpInnerWidth]);
+            const grandTotal = d3.sum(grouped, d => d.injuries);
+            g.selectAll(".tm-cell").remove();
 
-            const yScale = d3.scaleBand()
-                .domain(aggregated.map(d => d.counterparty))
-                .range([0, cpInnerHeight])
-                .padding(0.25);
+            if (grouped.length === 0 || grandTotal === 0) {
+                emptyText.style("display", "block");
+                return;
+            }
+            emptyText.style("display", "none");
 
-            const t = svg.transition().duration(450).ease(d3.easeCubicOut);
+            const root = d3.hierarchy({ children: grouped })
+                .sum(d => d.injuries)
+                .sort((a, b) => b.value - a.value);
 
-            gridGroup.transition(t)
-                .call(d3.axisBottom(xScale).ticks(6).tickSize(cpInnerHeight).tickFormat(""))
-                .call(sel => sel.select(".domain").remove())
-                .selectAll("line")
-                .attr("stroke", "#e9ecef")
-                .attr("stroke-dasharray", "3,3");
+            d3.treemap()
+                .size([innerWidth, innerHeight])
+                .paddingInner(3)
+                .round(true)(root);
 
-            xAxisGroup.transition(t).call(d3.axisBottom(xScale).ticks(6).tickFormat(d3.format(",")));
-            yAxisGroup.transition(t).call(d3.axisLeft(yScale));
+            const cells = g.selectAll(".tm-cell")
+                .data(root.leaves(), d => d.data.name)
+                .join("g")
+                .attr("class", "tm-cell")
+                .attr("transform", d => `translate(${d.x0},${d.y0})`);
 
-            barsGroup.selectAll(".cp-bar")
-                .data(aggregated, d => d.counterparty)
-                .join(
-                    enter => enter.append("rect")
-                        .attr("class", "cp-bar")
-                        .attr("x", 0)
-                        .attr("y", d => yScale(d.counterparty))
-                        .attr("height", yScale.bandwidth())
-                        .attr("width", 0)
-                        .attr("fill", d => colorScale(d.counterparty))
-                        .attr("rx", 3)
-                        .call(sel => sel.transition(t).attr("width", d => xScale(d.total))),
-                    update => update
-                        .call(sel => sel.transition(t)
-                            .attr("y", d => yScale(d.counterparty))
-                            .attr("height", yScale.bandwidth())
-                            .attr("width", d => xScale(d.total))),
-                    exit => exit
-                        .call(sel => sel.transition(t).attr("width", 0).remove())
-                )
+            cells.append("rect")
+                .attr("width", d => Math.max(0, d.x1 - d.x0))
+                .attr("height", d => Math.max(0, d.y1 - d.y0))
+                .attr("rx", 4)
+                .attr("fill", d => colorScale(d.data.name))
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", 1.5)
+                .style("cursor", "pointer")
                 .on("mouseenter", (event, d) => {
-                    barsGroup.selectAll(".cp-bar").style("opacity", 0.35);
-                    d3.select(event.currentTarget).style("opacity", 1);
+                    g.selectAll(".tm-cell").style("opacity", 0.35);
+                    d3.select(event.currentTarget.parentNode).style("opacity", 1);
+
+                    const share = ((d.data.injuries / grandTotal) * 100).toFixed(1);
+                    const avgDays = d.data.injuries > 0 ? (d.data.bedDays / d.data.injuries).toFixed(2) : "0.00";
                     tooltip
                         .style("opacity", 1)
                         .html(
-                            `<strong>${d.counterparty}</strong><br>` +
-                            `Hospitalisations: ${d.total.toLocaleString()}<br>` +
-                            `Share: ${d.share.toFixed(1)}%`
+                            `<strong>${d.data.name}</strong><br>` +
+                            `Hospitalisations: <strong>${d.data.injuries.toLocaleString()}</strong> (${share}%)<br>` +
+                            `Avg Bed Days: ${avgDays} days`
                         );
                     moveTooltip(event);
                 })
                 .on("mousemove", moveTooltip)
                 .on("mouseleave", () => {
-                    barsGroup.selectAll(".cp-bar").style("opacity", 1);
+                    g.selectAll(".tm-cell").style("opacity", 1);
                     tooltip.style("opacity", 0);
                 });
 
-            labelsGroup.selectAll(".cp-value-label")
-                .data(aggregated, d => d.counterparty)
-                .join(
-                    enter => enter.append("text")
-                        .attr("class", "cp-value-label")
-                        .attr("x", d => xScale(d.total) + 6)
-                        .attr("y", d => yScale(d.counterparty) + yScale.bandwidth() / 2)
-                        .attr("dy", "0.35em")
-                        .style("opacity", 0)
-                        .text(d => `${d.total.toLocaleString()} (${d.share.toFixed(1)}%)`)
-                        .call(sel => sel.transition(t).style("opacity", 1)),
-                    update => update
-                        .text(d => `${d.total.toLocaleString()} (${d.share.toFixed(1)}%)`)
-                        .call(sel => sel.transition(t)
-                            .attr("x", d => xScale(d.total) + 6)
-                            .attr("y", d => yScale(d.counterparty) + yScale.bandwidth() / 2)),
-                    exit => exit.remove()
-                );
+            cells.each(function (d) {
+                const boxW = d.x1 - d.x0;
+                const boxH = d.y1 - d.y0;
+                if (boxW < 68 || boxH < 34) return;
+
+                const share = ((d.data.injuries / grandTotal) * 100).toFixed(1);
+                const cellG = d3.select(this);
+
+                cellG.append("text")
+                    .attr("x", 8)
+                    .attr("y", 18)
+                    .attr("fill", "#ffffff")
+                    .attr("font-size", "12px")
+                    .attr("font-weight", "700")
+                    .attr("pointer-events", "none")
+                    .text(formatCategoryLabel(d.data.name, boxW));
+
+                if (boxH >= 48) {
+                    cellG.append("text")
+                        .attr("x", 8)
+                        .attr("y", 34)
+                        .attr("fill", "rgba(255,255,255,0.92)")
+                        .attr("font-size", "11px")
+                        .attr("font-weight", "500")
+                        .attr("pointer-events", "none")
+                        .text(`${d.data.injuries.toLocaleString()} (${share}%)`);
+                }
+            });
         }
 
-        updateChart();
+        syncControls();
+        renderTreemap();
     }
 })();
