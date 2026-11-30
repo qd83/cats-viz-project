@@ -4,6 +4,15 @@ An interactive, story-driven data visualisation dashboard exploring over **410,0
 
 ---
 
+## GenAI Declaration 
+
+Generative AI: ChatGPT GPT-6, Gemini 3.8 Flash were used as a supporting tool during the design and development of this data visualization website. Its use was limited to the following purposes:
+
+- **Layout and visualization design:** ChatGPT was consulted to suggest potential layouts and chart arrangements to communicate the original data story
+- **Technical guidance:** Gemini was used to provide basic chart-building examples and coding guidance which served as learning references then the authors  developed and revised the visualization code.
+
+The original storytelling, final design decisions, coding, and implementation were undertaken by the authors. Generative AI was used to support the creative and technical development process rather than replace independent thinking or original work.
+
 ## Project Overview
 
 While road fatalities frequently dominate public headlines, non-fatal hospitalised injuries represent a massive and often overlooked public health burden. This dashboard pairs a single-page **2×2 interactive analytical grid** (`index.html`) with **dedicated deep-dive story pages** (`story.html`) to answer four core questions:
