@@ -1,23 +1,104 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Home</title>
+        <title>Australian Road Trauma Dashboard (2011–2021) | Cats Viz Team</title>
         <link rel="stylesheet" href="assets/css/style.css">
         <link rel="stylesheet" href="assets/css/visualization.css">
     </head>
-    <body>
+    <body id="home">
         <nav>
             <a href="#home">
                 <img src="assets/img/cat-logo-dark.png" alt="CatsVizLogo">
             </a>
             <a href="#home">Home</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#sources">Sources &amp; References</a>
         </nav>
+
         <main>
-            <div class="dashboard-grid">
+            <!-- Clean Compact Header + Story Links + Modal Guide Trigger -->
+            <header id="overview" class="story-header">
+                <div class="story-header-top">
+                    <div>
+                        <span class="story-eyebrow">AUSTRALIAN ROAD TRAUMA ANALYTICS · 2011–2021 (BITRE / AIHW)</span>
+                        <h1>Who Gets Hospitalised on Australian Roads—and Why?</h1>
+                        <p class="story-subtitle">
+                            Explore over <strong>410,000 hospitalised road injuries</strong> across Australia (2011–2021).
+                            Select a deep-dive story below for targeted insights, planner warnings, and safety actions, or explore the 2×2 dashboard directly.
+                        </p>
+                    </div>
+                    <button type="button" id="open-guide-modal" class="guide-modal-btn">
+                        ? How to Explore
+                    </button>
+                </div>
+
+                <!-- 3 Clickable Story Links opening dedicated story.html views -->
+                <div class="story-link-bar">
+                    <span class="story-link-label">Deep-Dive Stories:</span>
+                    <a href="story.html?user=Pedal%20cyclist" class="story-link-pill">
+                        <span class="pill-dot dot-cyclist"></span> Pedal Cyclist (+14.1% in 2020) →
+                    </a>
+                    <a href="story.html?user=Car%20driver" class="story-link-pill">
+                        <span class="pill-dot dot-car"></span> Car Driver (135k Cases) →
+                    </a>
+                    <a href="story.html?user=Motorcyclist" class="story-link-pill">
+                        <span class="pill-dot dot-moto"></span> Motorcyclist (5.46 Avg Bed Days) →
+                    </a>
+                </div>
+            </header>
+
+            <!-- User-Friendly Modal Guide (Hidden by default until user clicks "? How to Explore") -->
+            <div id="guide-modal-overlay" class="guide-modal-overlay" hidden>
+                <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+                    <div class="guide-modal-header">
+                        <h2 id="guide-modal-title">How to Explore This Dashboard</h2>
+                        <button type="button" id="close-guide-modal" class="guide-modal-close" aria-label="Close guide">×</button>
+                    </div>
+                    <div class="guide-modal-steps">
+                        <div class="modal-step">
+                            <span class="step-badge">1</span>
+                            <div>
+                                <strong>Read a Deep-Dive Story</strong>
+                                <p>Click <em>Pedal Cyclist</em>, <em>Car Driver</em>, or <em>Motorcyclist</em> in the header to open a dedicated story page with insights, planner warnings, and safety actions.</p>
+                            </div>
+                        </div>
+                        <div class="modal-step">
+                            <span class="step-badge">2</span>
+                            <div>
+                                <strong>Compare Macro Trends (Q1 &amp; Q2)</strong>
+                                <p>Use Q1's Y-Axis Zoom to inspect smaller groups, hover <code>2012*</code>/<code>2017*</code> for reporting breaks, and adjust Baseline/Comparison years in Q2.</p>
+                            </div>
+                        </div>
+                        <div class="modal-step">
+                            <span class="step-badge">3</span>
+                            <div>
+                                <strong>Inspect Crash Causes (Q3)</strong>
+                                <p>Tile area shows the share of hospitalisations by crash counterpart. Hover any tile for exact counts and average bed days.</p>
+                            </div>
+                        </div>
+                        <div class="modal-step">
+                            <span class="step-badge">4</span>
+                            <div>
+                                <strong>Link Age, Gender &amp; Severity (Q4)</strong>
+                                <p>Hover any stacked age bar in Q4 to isolate that cohort and dynamically recalculate <em>Total Cases</em> and <em>Average Bed Days</em>.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="guide-modal-footer">
+                        <button type="button" id="done-guide-modal" class="sp-cta-btn">Got it, let's explore</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Original 2x2 Dashboard Grid (Preserved 100%) -->
+            <div id="dashboard" class="dashboard-grid">
                 <!-- Q1: Multi-line road user trend -->
                 <div id="multiple-line-chart" class="responsive-svg-container">
+                    <div class="chart-card-desc">
+                        <strong>Q1 · Long-Term Trajectory:</strong> Compare annual hospitalisations (2011–2021). Use Y-Axis Zoom to inspect smaller categories or hover <code>2012*</code>/<code>2017*</code> for reporting breaks.
+                    </div>
                     <div class="chart-controls">
                         <div class="control-group">
                             <span class="control-label">Road Users:</span>
@@ -49,6 +130,9 @@
 
                 <!-- Q2: Diverging year-over-year net change -->
                 <div id="diverging-chart" class="responsive-svg-container">
+                    <div class="chart-card-desc">
+                        <strong>Q2 · Net Period Shift:</strong> Quantifies case increases (red) vs. decreases (teal) between two chosen years—defaulting to the 2019–2020 pandemic shift.
+                    </div>
                     <div class="chart-controls">
                         <div class="control-group">
                             <span class="control-label">Baseline Year:</span>
@@ -62,71 +146,111 @@
                 </div>
 
                 <!-- Q3: Crash counterparty treemap section -->
-                    <div id="counterparty-bar-chart" class="responsive-svg-container">
-                        <div class="chart-controls" id="cp-filter-controls">
-                            <div class="control-group">
-                                <label class="control-label" for="cp-year-select">Year:</label>
-                                <select id="cp-year-select" class="chart-select"></select>
-                            </div>
+                <div id="counterparty-bar-chart" class="responsive-svg-container">
+                    <div class="chart-card-desc">
+                        <strong>Q3 · Crash Counterparty Mix:</strong> Tile area encodes hospitalisation share by crash counterpart. Hover any tile for exact counts and average bed days.
+                    </div>
+                    <div class="chart-controls" id="cp-filter-controls">
+                        <div class="control-group">
+                            <label class="control-label" for="cp-year-select">Year:</label>
+                            <select id="cp-year-select" class="chart-select"></select>
+                        </div>
 
-                            <div class="control-group">
-                                <label class="control-label" for="cp-road-user-select">Road User:</label>
-                                <select id="cp-road-user-select" class="chart-select"></select>
-                            </div>
+                        <div class="control-group">
+                            <label class="control-label" for="cp-road-user-select">Road User:</label>
+                            <select id="cp-road-user-select" class="chart-select"></select>
+                        </div>
 
-                            <div class="control-group">
-                                <button type="button" class="zoom-button reset-button" id="cp-reset-button">Reset</button>
-                            </div>
+                        <div class="control-group">
+                            <button type="button" class="zoom-button reset-button" id="cp-reset-button">Reset</button>
                         </div>
                     </div>
+                </div>
 
                 <!-- Q4: Age and gender breakdown section -->
-                    <div id="age-dashboard" class="responsive-svg-container">
-                        <div class="chart-controls">
-                            <div class="control-group">
-                                <label class="control-label" for="ag-year-select">Year:</label>
-                                <select id="ag-year-select" class="chart-select"></select>
-                            </div>
-
-                            <div class="control-group">
-                                <label class="control-label" for="ag-road-user-select">Road User:</label>
-                                <select id="ag-road-user-select" class="chart-select"></select>
-                            </div>
-
-                            <div class="control-group">
-                                <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
-                                <select id="ag-counterparty-select" class="chart-select"></select>
-                            </div>
-
-                            <div class="control-group">
-                                <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
-                            </div>
+                <div id="age-dashboard" class="responsive-svg-container">
+                    <div class="chart-card-desc">
+                        <strong>Q4 · Demographic Risk &amp; Severity:</strong> Stacked Male/Female volume across age cohorts. Hover a bar to update Total Cases and Average Bed Days.
+                    </div>
+                    <div class="chart-controls">
+                        <div class="control-group">
+                            <label class="control-label" for="ag-year-select">Year:</label>
+                            <select id="ag-year-select" class="chart-select"></select>
                         </div>
 
-                        <div class="ag-layout">
-                            <div id="age-bar-chart" class="ag-bar-panel"></div>
-                            <div class="ag-side-panel">
-                                <div class="ag-kpi-card">
-                                    <span class="ag-kpi-label">Total Cases</span>
-                                    <span class="ag-kpi-value" id="ag-total-cases">--</span>
-                                    <span class="ag-kpi-sub" id="ag-total-context">All selected cohorts</span>
-                                </div>
-                                <div class="ag-kpi-card">
-                                    <span class="ag-kpi-label">Avg Bed Days</span>
-                                    <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
-                                    <span class="ag-kpi-sub" id="ag-kpi-context">All selected cohorts</span>
-                                </div>
+                        <div class="control-group">
+                            <label class="control-label" for="ag-road-user-select">Road User:</label>
+                            <select id="ag-road-user-select" class="chart-select"></select>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="control-label" for="ag-counterparty-select">Counterparty:</label>
+                            <select id="ag-counterparty-select" class="chart-select"></select>
+                        </div>
+
+                        <div class="control-group">
+                            <button type="button" class="zoom-button reset-button" id="ag-reset-button">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="ag-layout">
+                        <div id="age-bar-chart" class="ag-bar-panel"></div>
+                        <div class="ag-side-panel">
+                            <div class="ag-kpi-card">
+                                <span class="ag-kpi-label">Total Cases</span>
+                                <span class="ag-kpi-value" id="ag-total-cases">--</span>
+                                <span class="ag-kpi-sub" id="ag-total-context">All selected cohorts</span>
+                            </div>
+                            <div class="ag-kpi-card">
+                                <span class="ag-kpi-label">Avg Bed Days</span>
+                                <span class="ag-kpi-value" id="ag-avg-bed-days">--</span>
+                                <span class="ag-kpi-sub" id="ag-kpi-context">All selected cohorts</span>
                             </div>
                         </div>
                     </div>
+                </div>
             </div>
+
+            <!-- Data Sources, Methodology & References -->
+            <section id="sources" class="sources-section">
+                <h2>Data Sources, Methodology &amp; References</h2>
+                <div class="sources-grid">
+                    <div>
+                        <h3>Primary Datasets</h3>
+                        <ul>
+                            <li>
+                                <strong>BITRE / AIHW Road Trauma Data (2011–2021):</strong>
+                                Bureau of Infrastructure and Transport Research Economics (BITRE) &amp; Australian Institute of Health and Welfare (AIHW),
+                                <em>Hospitalised Injuries from Road Crashes in Australia</em>.
+                            </li>
+                            <li>
+                                <strong>Processed Files:</strong> <code>annual_ic_road_user.csv</code> (annual counts across 12 road user categories) and
+                                <code>crash_details.csv</code> (disaggregated by year, age group, sex, counterparty classification, and hospital bed days).
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Methodological Notes &amp; Caveats</h3>
+                        <ul>
+                            <li>
+                                <strong>Series Breaks (2012* &amp; 2017*):</strong> Administrative changes in hospital admission criteria in Victoria (2012) and New South Wales (2017) created discontinuities in national time-series counts.
+                            </li>
+                            <li>
+                                <strong>Severity Metric:</strong> <em>Average Bed Days</em> is calculated as total hospital bed days divided by injury count for the active filter or hovered age cohort.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
         </main>
 
-        <footer>
-            <p>2026</p>
-            <p>Cats Viz team</p>
-            <p>abc</p>
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <p><strong>Cats Viz Team</strong> · COS30045 Data Visualisation (Swinburne University of Technology) · 2026</p>
+                <p>Data attribution: BITRE &amp; AIHW National Hospital Morbidity Database (2011–2021). Built with D3.js v7.</p>
+            </div>
         </footer>
+
         <script src="assets/js/script.js"></script>
         <script src="https://d3js.org/d3.v7.min.js"></script>
         <script src="assets/js/shared-constants.js"></script>
@@ -134,5 +258,6 @@
         <script src="assets/js/diverging-chart.js"></script>
         <script src="assets/js/counterparty-chart.js"></script>
         <script src="assets/js/age-chart.js"></script>
+        <script src="assets/js/story-controller.js"></script>
     </body>
 </html>

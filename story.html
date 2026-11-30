@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Road User Deep-Dive Story | Cats Viz Team</title>
+        <link rel="stylesheet" href="assets/css/style.css">
+        <link rel="stylesheet" href="assets/css/visualization.css">
+    </head>
+    <body>
+        <nav>
+            <a href="index.html" aria-label="Cats Viz Home">
+                <img src="assets/img/cat-logo-dark.png" alt="CatsVizLogo">
+            </a>
+            <a href="index.html">← Back to Dashboard</a>
+            <a href="story.html?user=Pedal%20cyclist" data-nav-user="Pedal cyclist">Pedal Cyclist</a>
+            <a href="story.html?user=Car%20driver" data-nav-user="Car driver">Car Driver</a>
+            <a href="story.html?user=Motorcyclist" data-nav-user="Motorcyclist">Motorcyclist</a>
+        </nav>
+
+        <main class="story-page-main">
+            <!-- Hero Banner -->
+            <header class="story-page-hero">
+                <div class="story-breadcrumb">
+                    <a href="index.html">Dashboard</a> <span>/</span> <span id="sp-breadcrumb-name">Road User Story</span>
+                </div>
+                <span class="story-eyebrow" id="sp-eyebrow">DEEP-DIVE CASE STUDY · 2011–2021</span>
+                <h1 id="sp-title">Loading story...</h1>
+                <p class="story-subtitle" id="sp-lead"></p>
+
+                <!-- Quick Switcher between the 3 Road Users -->
+                <div class="story-switcher">
+                    <span>Switch Story:</span>
+                    <a href="story.html?user=Pedal%20cyclist" class="story-pill" data-switch="Pedal cyclist">Pedal Cyclist</a>
+                    <a href="story.html?user=Car%20driver" class="story-pill" data-switch="Car driver">Car Driver</a>
+                    <a href="story.html?user=Motorcyclist" class="story-pill" data-switch="Motorcyclist">Motorcyclist</a>
+                </div>
+            </header>
+
+            <!-- 4 Highlight Stat Cards -->
+            <section class="sp-kpi-grid" aria-label="Key Statistics">
+                <div class="sp-kpi-card">
+                    <span class="sp-kpi-label">Total Hospitalisations (2011–2021)</span>
+                    <span class="sp-kpi-value" id="sp-stat-total">--</span>
+                    <span class="sp-kpi-sub" id="sp-stat-sex">--</span>
+                </div>
+                <div class="sp-kpi-card">
+                    <span class="sp-kpi-label">2019 → 2020 Net Shift</span>
+                    <span class="sp-kpi-value" id="sp-stat-shift">--</span>
+                    <span class="sp-kpi-sub">Pandemic-year trajectory</span>
+                </div>
+                <div class="sp-kpi-card">
+                    <span class="sp-kpi-label">Primary Crash Cause</span>
+                    <span class="sp-kpi-value sp-kpi-text" id="sp-stat-cause">--</span>
+                    <span class="sp-kpi-sub" id="sp-stat-cause-sub">--</span>
+                </div>
+                <div class="sp-kpi-card">
+                    <span class="sp-kpi-label">Average Hospital Stay</span>
+                    <span class="sp-kpi-value" id="sp-stat-bed">--</span>
+                    <span class="sp-kpi-sub" id="sp-stat-bed-sub">--</span>
+                </div>
+            </section>
+
+            <!-- 3-Part Editorial Story Cards -->
+            <section class="sp-narrative-grid">
+                <article class="sp-card sp-card-insight">
+                    <div class="sp-card-tag">01 · DATA INSIGHT</div>
+                    <h2>What the Data Reveals</h2>
+                    <p id="sp-insight-body"></p>
+                </article>
+
+                <article class="sp-card sp-card-warning">
+                    <div class="sp-card-tag">02 · WARNING FOR ROAD PLANNERS</div>
+                    <h2>Infrastructure &amp; Policy Risks</h2>
+                    <p id="sp-warning-body"></p>
+                </article>
+
+                <article class="sp-card sp-card-action">
+                    <div class="sp-card-tag">03 · RECOMMENDED USER ACTIONS</div>
+                    <h2>How Road Users Can Reduce Risk</h2>
+                    <ul id="sp-action-list" class="sp-action-list"></ul>
+                </article>
+            </section>
+
+            <!-- Call to Action back to interactive dashboard -->
+            <section class="sp-cta-banner">
+                <div>
+                    <h3>Ready to verify these numbers interactively?</h3>
+                    <p>Return to the 2×2 dashboard to inspect yearly trends, compare counterparties, and hover age cohorts.</p>
+                </div>
+                <a href="index.html" class="sp-cta-btn">Explore Full 2×2 Dashboard →</a>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <p><strong>Cats Viz Team</strong> · COS30045 Data Visualisation (Swinburne University of Technology) · 2026</p>
+                <p>Data attribution: BITRE &amp; AIHW National Hospital Morbidity Database (2011–2021).</p>
+            </div>
+        </footer>
+
+        <script src="assets/js/story-page.js"></script>
+    </body>
+</html>
