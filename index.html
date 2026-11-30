@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Australian Road Trauma Dashboard (2011–2021) | Cats Viz Team</title>
+        <title>Australian Road Trauma Hospitalisations Dashboard (2011–2021)</title>
         <link rel="stylesheet" href="assets/css/style.css">
         <link rel="stylesheet" href="assets/css/visualization.css">
     </head>
@@ -14,19 +14,19 @@
             </a>
             <a href="#home">Home</a>
             <a href="#dashboard">Dashboard</a>
-            <a href="#sources">Sources &amp; References</a>
+            <a href="#sources">Data Sources</a>
         </nav>
 
         <main>
-            <!-- Clean Compact Header + Story Links + Modal Guide Trigger -->
+            <!-- Dashboard Header -->
             <header id="overview" class="story-header">
                 <div class="story-header-top">
                     <div>
-                        <span class="story-eyebrow">AUSTRALIAN ROAD TRAUMA ANALYTICS · 2011–2021 (BITRE / AIHW)</span>
-                        <h1>Who Gets Hospitalised on Australian Roads—and Why?</h1>
+                        <span class="story-eyebrow">BITRE / AIHW NATIONAL ROAD SAFETY ANALYTICS · 2011–2021</span>
+                        <h1>Australian Road Trauma Hospitalisations Dashboard (2011–2021)</h1>
                         <p class="story-subtitle">
-                            Explore over <strong>410,000 hospitalised road injuries</strong> across Australia (2011–2021).
-                            Select a deep-dive story below for targeted insights, planner warnings, and safety actions, or explore the 2×2 dashboard directly.
+                            Exploring over <strong>410,000 hospitalised road injuries</strong> across Australia—tracking
+                            long-term road-user trends, pandemic-era shifts, primary crash causes, and demographic injury severity.
                         </p>
                     </div>
                     <button type="button" id="open-guide-modal" class="guide-modal-btn">
@@ -34,7 +34,7 @@
                     </button>
                 </div>
 
-                <!-- 3 Clickable Story Links opening dedicated story.html views -->
+                <!-- 3 Deep-Dive Story Links -->
                 <div class="story-link-bar">
                     <span class="story-link-label">Deep-Dive Stories:</span>
                     <a href="story.html?user=Pedal%20cyclist" class="story-link-pill">
@@ -49,7 +49,18 @@
                 </div>
             </header>
 
-            <!-- User-Friendly Modal Guide (Hidden by default until user clicks "? How to Explore") -->
+            <!-- Active Focus Banner (Auto-shown when navigating from story.html?user=...) -->
+            <div id="active-focus-banner" class="active-focus-banner" hidden>
+                <div>
+                    <strong>Active Story Filter:</strong>
+                    <span id="active-focus-text">Viewing filtered charts</span>
+                </div>
+                <button type="button" id="clear-focus-btn" class="clear-focus-btn">
+                    Reset to Full Overview
+                </button>
+            </div>
+
+            <!-- Modal Exploration Guide -->
             <div id="guide-modal-overlay" class="guide-modal-overlay" hidden>
                 <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
                     <div class="guide-modal-header">
@@ -60,8 +71,8 @@
                         <div class="modal-step">
                             <span class="step-badge">1</span>
                             <div>
-                                <strong>Read a Deep-Dive Story</strong>
-                                <p>Click <em>Pedal Cyclist</em>, <em>Car Driver</em>, or <em>Motorcyclist</em> in the header to open a dedicated story page with insights, planner warnings, and safety actions.</p>
+                                <strong>Start with a Deep-Dive Story</strong>
+                                <p>Select <em>Pedal Cyclist</em>, <em>Car Driver</em>, or <em>Motorcyclist</em> in the header to read key insights, planner warnings, and safety actions—then jump back with all charts auto-filtered.</p>
                             </div>
                         </div>
                         <div class="modal-step">
@@ -75,7 +86,7 @@
                             <span class="step-badge">3</span>
                             <div>
                                 <strong>Inspect Crash Causes (Q3)</strong>
-                                <p>Tile area shows the share of hospitalisations by crash counterpart. Hover any tile for exact counts and average bed days.</p>
+                                <p>Tile area encodes the share of hospitalisations by crash counterpart. Hover any tile for exact counts and average bed days.</p>
                             </div>
                         </div>
                         <div class="modal-step">
@@ -92,7 +103,7 @@
                 </div>
             </div>
 
-            <!-- Original 2x2 Dashboard Grid (Preserved 100%) -->
+            <!-- Main 2x2 Interactive Dashboard Grid -->
             <div id="dashboard" class="dashboard-grid">
                 <!-- Q1: Multi-line road user trend -->
                 <div id="multiple-line-chart" class="responsive-svg-container">
@@ -211,32 +222,30 @@
                 </div>
             </div>
 
-            <!-- Data Sources, Methodology & References -->
+            <!-- Data Sources & Methodology -->
             <section id="sources" class="sources-section">
-                <h2>Data Sources, Methodology &amp; References</h2>
+                <h2>Data Sources &amp; Methodology</h2>
                 <div class="sources-grid">
                     <div>
-                        <h3>Primary Datasets</h3>
+                        <h3>Official Data Source</h3>
                         <ul>
                             <li>
-                                <strong>BITRE / AIHW Road Trauma Data (2011–2021):</strong>
+                                <strong>BITRE / AIHW Hospitalised Injury Statistics (2011–2021):</strong>
                                 Bureau of Infrastructure and Transport Research Economics (BITRE) &amp; Australian Institute of Health and Welfare (AIHW),
-                                <em>Hospitalised Injuries from Road Crashes in Australia</em>.
-                            </li>
-                            <li>
-                                <strong>Processed Files:</strong> <code>annual_ic_road_user.csv</code> (annual counts across 12 road user categories) and
-                                <code>crash_details.csv</code> (disaggregated by year, age group, sex, counterparty classification, and hospital bed days).
+                                <a href="https://www.bitre.gov.au/resource/road-safety/hospitalised-injury" target="_blank" rel="noopener noreferrer" class="source-link">
+                                    Hospitalised Injury — National Road Safety Data (bitre.gov.au) ↗
+                                </a>
                             </li>
                         </ul>
                     </div>
                     <div>
-                        <h3>Methodological Notes &amp; Caveats</h3>
+                        <h3>Methodological Notes</h3>
                         <ul>
                             <li>
                                 <strong>Series Breaks (2012* &amp; 2017*):</strong> Administrative changes in hospital admission criteria in Victoria (2012) and New South Wales (2017) created discontinuities in national time-series counts.
                             </li>
                             <li>
-                                <strong>Severity Metric:</strong> <em>Average Bed Days</em> is calculated as total hospital bed days divided by injury count for the active filter or hovered age cohort.
+                                <strong>Severity Metric:</strong> <em>Average Bed Days</em> represents total hospital bed days divided by hospitalised injury count for the active filter or hovered age cohort.
                             </li>
                         </ul>
                     </div>
@@ -247,7 +256,12 @@
         <footer class="site-footer">
             <div class="footer-inner">
                 <p><strong>Cats Viz Team</strong> · COS30045 Data Visualisation (Swinburne University of Technology) · 2026</p>
-                <p>Data attribution: BITRE &amp; AIHW National Hospital Morbidity Database (2011–2021). Built with D3.js v7.</p>
+                <p>
+                    Source:
+                    <a href="https://www.bitre.gov.au/resource/road-safety/hospitalised-injury" target="_blank" rel="noopener noreferrer" class="source-link">
+                        BITRE / AIHW Hospitalised Road Injury Data (2011–2021)
+                    </a>
+                </p>
             </div>
         </footer>
 

@@ -195,8 +195,8 @@
             const ruLabel = state.roadUser === "All" ? "All Road Users" : state.roadUser;
             const cpLabel = state.counterparty === "All" ? "All Counterparties" : state.counterparty;
 
-            const defaultContext = `${ruLabel} â€¢ ${cpLabel} (${yearLabel})`;
-            // subtitleText.text(`${ruLabel} â€¢ ${cpLabel} (${yearLabel})`);
+            const defaultContext = `${ruLabel} , ${cpLabel} (${yearLabel})`;
+            // subtitleText.text(`${ruLabel}  ${cpLabel} (${yearLabel})`);
 
             const byAge = AGE_ORDER.map(ageGroup => {
                 const rows = filtered.filter(d => d.ageGroup === ageGroup);
@@ -272,7 +272,7 @@
                         .style("opacity", b => (b.data.ageGroup === hoveredAge ? 1 : 0.3));
 
                     const ageSubset = filtered.filter(r => r.ageGroup === hoveredAge);
-                    updateKPIs(ageSubset, `Age ${hoveredAge} • ${defaultContext}`);
+                    updateKPIs(ageSubset, `Age ${hoveredAge} , ${defaultContext}`);
 
                     const malePct = d.data.total > 0 ? ((d.data.Male / d.data.total) * 100).toFixed(1) : "0.0";
                     const femalePct = d.data.total > 0 ? ((d.data.Female / d.data.total) * 100).toFixed(1) : "0.0";
