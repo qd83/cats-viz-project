@@ -1,4 +1,4 @@
-d3.csv("../data/annual_ic_road_user.csv", d => {
+d3.csv("data/annual_ic_road_user.csv", d => {
     return {
         year: +d["Calendar year"],
         roadUser: d["Road user"],
